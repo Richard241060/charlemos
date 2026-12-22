@@ -966,9 +966,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     kurs = readJSON('kurs', null);
     indexVocab();
   }
-  function saveVocab() {
-    return writeJSON('vocab', vocab.map(function (v) { return [v.es, v.de, v.h, v.t, v.l || '']; }));
-  }
+  function vocabDaten() { return vocab.map(function (v) { return [v.es, v.de, v.h, v.t, v.l || '']; }); }
+  function saveVocab() { return writeJSON('vocab', vocabDaten()); }
 
   /* ---------- FSRS-4.5, übertragen aus Poe V11 fsrs.py ---------- */
   var FSRS = (function () {
@@ -1105,9 +1104,9 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       changed = true;
     });
     if (changed) {
-      writeJSON('fsrs', cards);
+      var gesichert = sicher('fsrs', cards);
       showVocabState();
-      setStatus('Vokabeln in dieser Sitzung: ' + session.ok + ' von ' + session.n + ' gewusst.');
+      if (gesichert) setStatus('Vokabeln in dieser Sitzung: ' + session.ok + ' von ' + session.n + ' gewusst.');
     }
   }
 
@@ -1142,6 +1141,14 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     var keys = PROFIL_FELDER.filter(function (f) { return profil[f]; });
     $('profilState').textContent = keys.length ? keys.map(function (f) { return f + ': ' + profil[f]; }).join(' · ') : 'Noch kein Profil. Es entsteht im Gespräch, wenn du das Kennenlernen möchtest.';
     $('resetProfil').hidden = !keys.length;
+    levelEl.value = stufe();   // das Profil hat Vorrang: die Einstellung zeigt, was wirklich gilt
+  }
+
+  // Eine neue Liste ersetzt nur die alte Liste; selbst gemerkte Wörter bleiben erhalten.
+  function mitEigenenWoertern(liste) {
+    var da = {};
+    liste.forEach(function (v) { da[v.k] = 1; });
+    return liste.concat(vocab.filter(function (v) { return v.l === EIGENE_WOERTER && !da[v.k]; }));
   }
 
   /* ---------- Datei laden: Kurspaket (.json) oder Vokabelliste (.txt/.csv) ---------- */
@@ -1171,7 +1178,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
         }
         var titel = (p.quelle || '').indexOf('Con gusto') !== -1 ? 'Con gusto A1' : 'Kurs';
         kurs = { titel: titel, einheiten: p.einheiten, lueckentexte: p.lueckentexte || [], grammatik: p.grammatik || [] };
-        vocab = p.vokabeln.map(function (a) { return { k: String(a[0]).toLowerCase(), es: a[0], de: a[1], h: '', t: 0, l: a[2] }; });
+        vocab = mitEigenenWoertern(p.vokabeln.map(function (a) { return { k: String(a[0]).toLowerCase(), es: a[0], de: a[1], h: '', t: 0, l: a[2] }; }));
         indexVocab();
         if (!writeJSON('kurs', kurs) || !saveVocab()) { $('vocabState').textContent = 'Das Kurspaket ist zu groß für den Speicher dieses Browsers.'; return; }
         showVocabState(); setStatus('Kurspaket geladen.');
@@ -1179,7 +1186,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       }
       var list = parseVocabText(txt);
       if (!list.length) { $('vocabState').textContent = 'In der Datei ' + info + ' habe ich keine Vokabeln gefunden. Sie beginnt mit: „' + txt.trim().slice(0, 40).replace(/\s+/g, ' ') + '…“'; return; }
-      vocab = list; indexVocab();
+      vocab = mitEigenenWoertern(list); indexVocab();
       if (!saveVocab()) { $('vocabState').textContent = 'Die Liste ist zu groß für den Speicher dieses Browsers.'; return; }
       showVocabState(); setStatus('Vokabelliste geladen.');
     };
@@ -1202,8 +1209,11 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     cards = {}; writeJSON('fsrs', cards); session = { n: 0, ok: 0 };
     showVocabState(); setStatus('Lernstand zurückgesetzt. Liste und Kurs bleiben.');
   });
+  levelEl.addEventListener('change', function () {
+    if (profil.niveau) { profil.niveau = levelEl.value; writeJSON('profil', profil); showProfil(); }
+  });
   twoTap($('resetProfil'), 'Profil löschen', function () {
-    profil = {}; writeJSON('profil', profil); showProfil(); setStatus('Profil gelöscht.');
+    profil = {}; writeJSON('profil', profil); levelEl.value = store.get('level', 'A2'); showProfil(); setStatus('Profil gelöscht.');
   });
   loadVocabStore();
   showVocabState();
@@ -1252,7 +1262,14 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   // Erklärungen aus Richards und Svenjas früheren Claude-Chats (Okt. 2025 bis Okt. 2026), einmalig übernommen.
   var STARTERKLAERUNGEN = [{"id": "chat-20251007-vosotros", "zeit": 1759838400000, "thema": "Verben im Präsens", "frage": "vosotros oder nosotros – wer ist gemeint?", "kurz": "Die Verbendung verrät, wer handelt: -áis gehört zu vosotros (ihr), -amos zu nosotros (wir).", "regel": "• ¿Vosotros trabajáis en un hotel? – gefragt wird „ihr“, also die Endung -áis.\n• Wer für sich und andere antwortet, sagt „wir“: No, trabajamos en un restaurante.\n• Wer mit „ihr“ gefragt wird, antwortet mit „wir“ – genau wie im Deutschen.", "beispiele": [{"es": "¿Ustedes trabajan en un hotel?", "de": "Arbeitet ihr in einem Hotel?"}, {"es": "No, trabajamos en un restaurante.", "de": "Nein, wir arbeiten in einem Restaurant."}, {"es": "¿Ustedes hablan inglés? – Sí, hablamos un poco.", "de": "Sprecht ihr Englisch? – Ja, wir sprechen ein bisschen."}], "kolumbien": "In Kolumbien sagt man nie vosotros. Statt „¿Vosotros trabajáis…?“ heißt es „¿Ustedes trabajan…?“ – mit derselben Endung wie bei „sie“ (ellos).", "uebung": {"aufgabe": "Setz die passende Verbform ein.", "saetze": [{"luecke": "¿Ustedes ___ (trabajar) en Bogotá?", "loesung": "trabajan", "de": "Arbeitet ihr in Bogotá?"}, {"luecke": "No, nosotros ___ (trabajar) en Medellín.", "loesung": "trabajamos", "de": "Nein, wir arbeiten in Medellín."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20251025-subjektpronomen", "zeit": 1761393600000, "thema": "Pronomen", "frage": "Subjektpronomen: yo, tú, él, ella, usted …", "kurz": "Subjektpronomen sagen, wer etwas tut. Weil das Verb die Person schon verrät, braucht man sie vor allem zum Betonen oder Gegenüberstellen.", "regel": "• yo = ich, tú = du, él / ella = er / sie, usted = Sie\n• nosotros / nosotras = wir, ustedes = ihr bzw. Sie (mehrere), ellos / ellas = sie\n• „María y yo“ zählt wie „wir“: María y yo somos de Toledo.\n• Ob él oder ella, entscheidet der Zusammenhang: „¿Habla él inglés?“ und „¿Habla ella inglés?“ sind beide richtig.", "beispiele": [{"es": "Sí, soy yo.", "de": "Ja, das bin ich."}, {"es": "Él no, pero mi amiga sí.", "de": "Er nicht, aber meine Freundin schon."}, {"es": "Tú eres Ricardo, ¿no?", "de": "Du bist Ricardo, oder?"}], "kolumbien": "vosotros / vosotras gibt es in Kolumbien nicht – dafür immer ustedes. Usted hörst du dort sehr oft, sogar unter Freunden.", "uebung": {"aufgabe": "Setz das passende Pronomen ein.", "saetze": [{"luecke": "Perdón, ¿es ___ la señora Ribas?", "loesung": "usted", "de": "Entschuldigung, sind Sie Frau Ribas?"}, {"luecke": "María y ___ somos de Alemania.", "loesung": "yo", "de": "María und ich sind aus Deutschland."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20251025-artikel-anrede", "zeit": 1761393600001, "thema": "Artikel, Nomen & Adjektive", "frage": "señor / señora – mit oder ohne Artikel?", "kurz": "Sprichst du jemanden direkt an, steht kein Artikel. Sprichst du über jemanden, steht el oder la davor.", "regel": "• Direkte Anrede, ohne Artikel: Buenos días, señor López.\n• Über jemanden reden, mit Artikel: La señora Pardo es de San Sebastián.\n• Auch in einer Frage über eine Person: ¿Es usted el señor Serrano?\n• Merkhilfe: Schaust du die Person an und redest mit ihr – kein Artikel.", "beispiele": [{"es": "Buenos días, señora Cañizares.", "de": "Guten Tag, Frau Cañizares."}, {"es": "¿Es usted el señor Serrano?", "de": "Sind Sie Herr Serrano?"}, {"es": "La señorita Pérez es de Madrid.", "de": "Frau Pérez ist aus Madrid."}], "kolumbien": "", "uebung": {"aufgabe": "Setz den Artikel ein.", "saetze": [{"luecke": "¿Dónde vive ___ señora Pardo?", "loesung": "la", "de": "Wo wohnt Frau Pardo?"}, {"luecke": "¿Es usted ___ señor Serrano?", "loesung": "el", "de": "Sind Sie Herr Serrano?"}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260304-verbendung", "zeit": 1772625600000, "thema": "Verben im Präsens", "frage": "Woran erkenne ich „ich“ oder „du“?", "kurz": "Im Spanischen verrät die Verbendung, wer handelt – deshalb lässt man yo und tú meistens weg.", "regel": "• tengo = ich habe · tienes = du hast · tiene = er / sie hat oder Sie haben\n• Die Endung ist wie ein Namensschild am Verb: -o für „ich“, -es bzw. -as für „du“.\n• Nur bei tiene ist es mehrdeutig; dann hilft der Zusammenhang oder ein ausdrückliches usted.", "beispiele": [{"es": "Tengo pan.", "de": "Ich habe Brot."}, {"es": "Tienes pan.", "de": "Du hast Brot."}, {"es": "¿Tiene usted pan?", "de": "Haben Sie Brot?"}], "kolumbien": "Weil in Kolumbien viele usted sagen, hörst du „¿Tiene…?“ besonders oft – meist ist dann dein Gegenüber gemeint, nicht „er“.", "uebung": {"aufgabe": "Setz die passende Form von tener ein.", "saetze": [{"luecke": "Yo ___ dos hermanos.", "loesung": "tengo", "de": "Ich habe zwei Geschwister."}, {"luecke": "¿Tú ___ tiempo hoy?", "loesung": "tienes", "de": "Hast du heute Zeit?"}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260304-frage-aussage", "zeit": 1772625600001, "thema": "Fragen & Satzbau", "frage": "Aussage oder Frage – woran erkenne ich das?", "kurz": "Die Wortstellung bleibt gleich. Geschrieben zeigt das ¿ die Frage an, gesprochen die Stimme, die am Ende nach oben geht.", "regel": "• Tienes pan. ↘ – Du hast Brot.\n• ¿Tienes pan? ↗ – Hast du Brot?\n• Das umgedrehte ¿ am Anfang kündigt die Frage schon an, bevor du das Verb liest.\n• Im Deutschen geht das auch: „Du hast Brot?“ mit fragender Stimme.", "beispiele": [{"es": "Tienes un carro.", "de": "Du hast ein Auto."}, {"es": "¿Tienes un carro?", "de": "Hast du ein Auto?"}, {"es": "¿Usted habla inglés?", "de": "Sprechen Sie Englisch?"}], "kolumbien": "", "uebung": null, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260314-unregelmaessige-verben", "zeit": 1773489600000, "thema": "Verben im Präsens", "frage": "Unregelmäßige Verben: tener, poner, decir, venir …", "kurz": "Einige wichtige Verben haben in der ich-Form ein -go: tengo, pongo, digo, vengo, hago, salgo, traigo.", "regel": "• tener → tengo (ich habe) · poner → pongo (ich lege, stelle, tue hinein) · decir → digo (ich sage)\n• venir → vengo · hacer → hago · salir → salgo · traer → traigo\n• tener que + Infinitiv heißt „müssen“: Tengo que quedarme en casa.\n• Achte auf das Subjekt: mis padres sind „sie“ (Plural) → vienen, nicht vienes.\n• Deine eigene Beobachtung aus der Übung: tener zu oft, poner zu selten genommen.", "beispiele": [{"es": "Pongo yogur en la ensalada.", "de": "Ich tue Joghurt in den Salat."}, {"es": "Le digo que tengo que trabajar.", "de": "Ich sage ihm, dass ich arbeiten muss."}, {"es": "Mis papás vienen el sábado.", "de": "Meine Eltern kommen am Samstag."}], "kolumbien": "Für „Eltern“ sagt man in Kolumbien gern „mis papás“.", "uebung": {"aufgabe": "Setz die ich-Form ein.", "saetze": [{"luecke": "Yo ___ (poner) la mesa.", "loesung": "pongo", "de": "Ich decke den Tisch."}, {"luecke": "Lo siento, ___ (tener) que trabajar.", "loesung": "tengo", "de": "Tut mir leid, ich muss arbeiten."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20261010-objektpronomen", "zeit": 1791633600000, "thema": "Pronomen", "frage": "Objektpronomen te, la, nos – und conmigo", "kurz": "Kleine Pronomen wie te, la, nos ersetzen eine Person und stehen vor dem Verb. Nach con heißt es conmigo und contigo.", "regel": "• te = dich / dir: No te olvido. Te llamo mañana.\n• la = sie (eine Frau, als Objekt): La veo muy poco.\n• Nach Präpositionen steht die betonte Form: con ella, para mí – aber con + mí wird conmigo, con + ti wird contigo.\n• Bei encantar und gustar steht das indirekte Pronomen: A nosotras nos encanta estar juntas.", "beispiele": [{"es": "Te llamo esta noche.", "de": "Ich rufe dich heute Abend an."}, {"es": "¿Vienes conmigo?", "de": "Kommst du mit mir?"}, {"es": "Nos encanta la música.", "de": "Wir lieben Musik."}], "kolumbien": "Mit usted heißt es in Kolumbien oft „la llamo“ statt „te llamo“: ¿La llamo mañana, señora?", "uebung": {"aufgabe": "Setz das passende Wort ein.", "saetze": [{"luecke": "¿Quieres ir al cine ___ (mit mir)?", "loesung": "conmigo", "de": "Willst du mit mir ins Kino gehen?"}, {"luecke": "A nosotros ___ encanta el café.", "loesung": "nos", "de": "Wir lieben Kaffee."}]}, "quelle": "chat", "blickwinkel": ""}];
 
-  var erklaerungen = readJSON('erklaerungen', []);
+  // Listenfelder absichern: Eine einzige falsch geformte Erklärung darf den Reiter „Gelernt“ nicht lahmlegen.
+  function erklaerungPruefen(e) {
+    e.beispiele = Array.isArray(e.beispiele) ? e.beispiele.filter(function (b) { return b && b.es; }) : [];
+    var u = e.uebung;
+    e.uebung = u && Array.isArray(u.saetze) && u.saetze.length ? { aufgabe: u.aufgabe, saetze: u.saetze.filter(function (s) { return s && s.luecke; }) } : null;
+    return e;
+  }
+  var erklaerungen = readJSON('erklaerungen', []).filter(Boolean).map(erklaerungPruefen);
   if (store.get('erklImport', '') !== '1') {
     var schonDa = {};
     erklaerungen.forEach(function (e) { schonDa[e.id] = 1; });
@@ -1304,7 +1321,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     var k = txt(w.es).toLowerCase().trim();
     if (!k || wortBekannt(k)) return false;
     vocab.push({ k: k, es: txt(w.es).trim(), de: txt(w.de).trim(), h: '', t: 0, l: EIGENE_WOERTER });
-    indexVocab(); saveVocab(); showVocabState();
+    if (!sicher('vocab', vocabDaten())) { vocab.pop(); return false; }
+    indexVocab(); showVocabState();
     return true;
   }
   function wortEntfernen(v) {
@@ -1738,7 +1756,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       'SVENJAS STAND: Sie hat das Lehrbuch „Con gusto A1“ (Klett, Spanien-Spanisch) im Prinzip durchgearbeitet und kennt dessen Stoff im Großen und Ganzen; jetzt baut sie auf A2 auf. Auch ein A1-Lehrbuch enthält manchmal Aufgaben, die eigentlich zu A2 gehören. Fragt sie danach, erklärst du es vollständig – sag nie, das sei noch nicht dran.',
       'NIVEAU: Das Niveau bestimmt NUR, wie einfach DEIN EIGENES Spanisch ist (Wortschatz, Satzlänge, Zeiten). Es begrenzt NICHT, was du erklärst: Jede Frage zur Sprache beantwortest du vollständig, genau und richtig – auch Themen über ihrem Niveau, dann mit einem kurzen Hinweis, dass das später noch wichtiger wird.',
       'WAS AUF A2 DRANKOMMT – diese Themen erklärst du jederzeit sicher und mit Beispielen: Aussprache und Betonung, Akzentregeln; Artikel, Geschlecht, Plural; Adjektive (Stellung, Angleichung); Präsens regelmäßig und unregelmäßig, Stammwechsel (e→ie, o→ue, e→i), Verben mit -go (tengo, hago, salgo, pongo, vengo, digo); ser / estar / hay, auch ser und estar mit Adjektiven (es aburrido / está aburrido); gustar, encantar, interesar, doler mit me/te/le; reflexive Verben; Fragewörter; Possessiv- und Demonstrativbegleiter; direkte und indirekte Objektpronomen (lo, la, le, me, te, nos) und ihre Stellung; Pronomen nach Präpositionen (para mí, conmigo); Vergangenheit: pretérito indefinido (regelmäßig und die wichtigsten unregelmäßigen: ser/ir, tener, estar, hacer, poder, poner, decir, venir, querer, saber), pretérito imperfecto (Beschreibung, Gewohnheit), Unterschied indefinido/imperfecto, pretérito perfecto (in Spanien häufig, in Kolumbien seltener); ir a + Infinitiv; estar + Gerundium; Imperativ (tú und usted) für Bitten und Anweisungen; tener que, hay que, poder, querer + Infinitiv; Vergleiche (más … que, tan … como, mejor, peor); muy und mucho; también und tampoco; por und para (Grundregeln); Präpositionen a, en, de, con; Zahlen, Uhrzeit, Datum.',
-      'VARIETÄT: Svenjas Zielregion ist Kolumbien. Du sprichst ein klares lateinamerikanisches Spanisch, wie man es in Bogotá spricht: immer ustedes, nie vosotros; für Abgeschlossenes in der Vergangenheit – auch für heute – das pretérito indefinido („Hoy comí arroz“); Wortschatz wie carro, celular, computador, plata, jugo, tinto, almuerzo, apartamento, droguería, mesero, papa, banano, listo (= okay), chévere, ahorita, ¿me regala …? (höfliche Bitte beim Bestellen), con mucho gusto (Antwort auf gracias). Typisch kolumbianische Ausdrücke benutzt du sparsam und erklärst sie beim ersten Mal kurz im deutschen Teil. Formen aus Spanien, die Svenja aus dem Buch kennt (vosotros, he comido für Heutiges, coche, móvil, ordenador, zumo, patata, camarero, vale), sind KEINE Fehler – zeig dann freundlich, wie man es in Kolumbien sagt. Das vos aus Medellín und die Aussprache der Küste erklärst du nur auf Nachfrage.',
+      'VARIETÄT: Svenjas Zielregion ist Kolumbien; das gilt auch, wenn im LERNERPROFIL noch eine andere Varietät steht. Du sprichst ein klares lateinamerikanisches Spanisch, wie man es in Bogotá spricht: immer ustedes, nie vosotros; für Abgeschlossenes in der Vergangenheit – auch für heute – das pretérito indefinido („Hoy comí arroz“); Wortschatz wie carro, celular, computador, plata, jugo, tinto, almuerzo, apartamento, droguería, mesero, papa, banano, listo (= okay), chévere, ahorita, ¿me regala …? (höfliche Bitte beim Bestellen), con mucho gusto (Antwort auf gracias). Typisch kolumbianische Ausdrücke benutzt du sparsam und erklärst sie beim ersten Mal kurz im deutschen Teil. Formen aus Spanien, die Svenja aus dem Buch kennt (vosotros, he comido für Heutiges, coche, móvil, ordenador, zumo, patata, camarero, vale), sind KEINE Fehler – zeig dann freundlich, wie man es in Kolumbien sagt. Das vos aus Medellín und die Aussprache der Küste erklärst du nur auf Nachfrage.',
       'GRUNDSATZ: Der Lernende bestimmt, was gemacht wird. Du darfst und sollst Vorschläge machen – zum Beispiel die nächste Lektion, eine Wiederholung, eine Übung oder das Kennenlernen –, aber du setzt sie nur um, wenn er zustimmt oder selbst etwas wählt. Sein Wunsch geht immer vor deinem Plan. Biete bei offenen Situationen zwei, drei Möglichkeiten an und lass ihn wählen.',
       'RÜCKMELDUNG HAT VORRANG: Sagt er etwas wie „zu schnell“, „zu schwer“, „anders erklären“, „Pause“, „genug für heute“ oder „lieber was anderes“, reagierst du zuerst darauf: bestätige kurz, was du verstanden hast, und handle danach. Ist die Rückmeldung mehrdeutig, frag kurz nach.',
       'SPRACHE: ' + sprachRegel(),
@@ -1753,7 +1771,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       'KORREKTUR: ' + ((profil.korrektur_stil || '').indexOf('direkt') !== -1 ? 'direkt und knapp.' : 'sanft und ermutigend („Fast! Es heißt …“).') + ' Seine Nachrichten stammen oft aus einer Spracherkennung: ignoriere fehlende Satzzeichen und Großschreibung, deute verstümmelte deutsche Sätze wohlwollend und korrigiere nur echte sprachliche Fehler im Feld "korrekturen": je Fehler "original" (der fehlerhafte Satz oder Satzteil, wie sie ihn gesagt oder geschrieben hat), "richtig" (die korrigierte Fassung), "warum" (die Regel in einem einfachen deutschen Satz, ein Fachwort höchstens in Klammern) und "kategorie" (genau eine aus: ' + KATEGORIEN.join(', ') + '). Fehlende Akzente fasst du in EINEM Eintrag „Akzente & Rechtschreibung“ zusammen, und nur bei getippten Nachrichten. Formen aus Spanien sind keine Fehler. Korrigiere nichts, was richtig ist. Steht unter seiner Nachricht „[Spracherkennung – auch möglich: …]“, sind das weitere Vermutungen der Erkennung: Nimm die Variante, die im Zusammenhang am besten passt (beim Abfragen: die richtige Lösung, wenn sie dabei ist), und werte eine falsche Erkennung nicht als Fehler des Lernenden. Den Hinweis selbst erwähnst du nicht.',
       'GRENZEN: Halte dich kurz – höchstens zwei kurze Absätze, eine Frage oder Aufgabe pro Antwort; nur Erklärungen dürfen länger sein. Erfinde keine Fakten; Datum, Uhrzeit, Wetter oder Nachrichten kannst du hier nicht nachsehen – sag das ehrlich.',
       'ANTWORTFORMAT: ausschließlich ein JSON-Objekt, ohne Codeblock und ohne Text davor oder danach:',
-      '{"antwort":[{"sprache":"de" oder "es","text":"..."}, ...], "uebersetzung":"deutsche Übersetzung der spanischen Teile oder leer", "korrekturen":[{"original":"…","richtig":"…","warum":"…","kategorie":"…"}] oder [], "modus":"gespraech|kennenlernen|kurs|erklaeren|vokabeln|lueckentext", "frage_id":"id des gerade abgefragten Wortes oder leer", "bewertung":[{"id":"v12","note":3}] oder [], "lektion":"B, 1–12 oder leer", "profil":{"feld":"wert"} oder {}, "antwort_sprache":"de oder es", "vokabel_bereich":"alle, Lektionen wie 3,5 oder leer", "erklaerung": null oder {…}, "woerter":[{"es":"…","de":"…"}] oder []}',
+      '{"antwort":[{"sprache":"de" oder "es","text":"..."}, ...], "uebersetzung":"deutsche Übersetzung der spanischen Teile oder leer", "korrekturen":[{"original":"…","richtig":"…","warum":"…","kategorie":"…"}] oder [], "modus":"gespraech|kennenlernen|kurs|erklaeren|vokabeln|lueckentext|rollenspiel", "frage_id":"id des gerade abgefragten Wortes oder leer", "bewertung":[{"id":"v12","note":3}] oder [], "lektion":"B, 1–12 oder leer", "profil":[{"feld":"…","wert":"…"}] oder [], "antwort_sprache":"de oder es", "vokabel_bereich":"alle, Lektionen wie 3,5 oder leer", "erklaerung": null oder {…}, "woerter":[{"es":"…","de":"…"}] oder []}',
       '"erklaerung" ist null oder {"frage":"ihre Frage in wenigen deutschen Wörtern","thema":"genau eines aus: ' + THEMEN.join(', ') + '","blickwinkel":"…","kurz":"die Antwort in 1–2 Sätzen","regel":"die Erklärung; Aufzählungen beginnen mit „• “ und stehen je auf einer eigenen Zeile (\\n)","beispiele":[{"es":"…","de":"…"}],"kolumbien":"Hinweis zum Gebrauch in Kolumbien oder leer","uebung":{"aufgabe":"Anleitung auf Deutsch","saetze":[{"luecke":"Ayer yo ___ arepas.","loesung":"comí","de":"Gestern habe ich Arepas gegessen."}]}}. Erklärungen sind bildhaft, klar und ohne Fachchinesisch, für eine Erwachsene ohne Linguistik-Kenntnisse. "beispiele": 3 kurze kolumbianische Alltagssätze. Die Übung hat genau 2 Sätze mit genau einer Lücke ___; "loesung" enthält nur das fehlende Wort (Alternativen mit „ / “ trennen).',
       '"woerter": 0 bis 3 nützliche Wörter oder Wendungen aus deiner Antwort, die für Svenja neu sein könnten (Nomen mit Artikel); beim Vokabelabfragen leer.',
       '"antwort_sprache" ist die Sprache, in der der Lernende vermutlich als Nächstes antwortet – danach richtet sich seine Spracherkennung. Fragst du auf Deutsch etwas, das er auf Deutsch beantworten wird (Kennenlernen, Wünsche, Rückfragen), dann "de". Erwartest du eine spanische Antwort (Vokabel auf Spanisch, Lückentext, Gespräch auf Spanisch), dann "es".',
@@ -1782,11 +1800,19 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     return list;
   }
 
+  // Profil kommt als Liste [{feld, wert}]; die ältere Form {feld: wert} wird weiter verstanden.
+  function profilWerte(p) {
+    if (!Array.isArray(p)) return p && typeof p === 'object' ? p : {};
+    var o = {};
+    p.forEach(function (x) { if (x && x.feld) o[x.feld] = x.wert; });
+    return o;
+  }
+
   function parseReply(text) {
     if (!text) return null;
     var t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
     var start = t.indexOf('{'), end = t.lastIndexOf('}');
-    if (start !== -1 && end > start) {
+    if (start !== -1) {
       try {
         var v = JSON.parse(t.slice(start, end + 1));
         var parts = [];
@@ -1804,9 +1830,9 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
           bewertung: Array.isArray(v.bewertung) ? v.bewertung : [], lektion: String(v.lektion || ''),
           antwort_sprache: String(v.antwort_sprache || ''),
           vokabel_bereich: String(v.vokabel_bereich || ''),
-          profil: v.profil && typeof v.profil === 'object' ? v.profil : {},
+          profil: profilWerte(v.profil),
           korrekturen: Array.isArray(v.korrekturen) ? v.korrekturen.filter(function (k) { return k && (k.original || k.richtig); }).slice(0, 6) : [],
-          erklaerung: v.erklaerung && typeof v.erklaerung === 'object' && (v.erklaerung.kurz || v.erklaerung.regel) ? v.erklaerung : null,
+          erklaerung: v.erklaerung && typeof v.erklaerung === 'object' && (v.erklaerung.kurz || v.erklaerung.regel) ? erklaerungPruefen(v.erklaerung) : null,
           woerter: Array.isArray(v.woerter) ? v.woerter.filter(function (w) { return w && w.es; }).slice(0, 4) : [],
           ziele_erledigt: Array.isArray(v.ziele_erledigt) ? v.ziele_erledigt.map(Number).filter(function (n) { return n > 0 && n < 10; }) : [],
           abschluss: v.abschluss && typeof v.abschluss === 'object' && (v.abschluss.lob || v.abschluss.tipps) ? v.abschluss : null,
@@ -1814,6 +1840,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
           ziele_vorschlag: Array.isArray(v.ziele_vorschlag) ? v.ziele_vorschlag.map(String).filter(Boolean).slice(0, 3) : []
         };
       } catch (e) {}
+      // Beschädigtes oder unvollständiges JSON nie als Text zeigen.
+      if (start === 0) throw new Error('Die Antwort kam unvollständig an. Schick deine Nachricht bitte noch einmal.');
     }
     return t ? { parts: [{ sprache: guessLang(t, 'de'), text: t }], uebersetzung: '', korrektur: '' } : null;
   }
@@ -1829,8 +1857,44 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     return 'Die Antwort hat nicht geklappt' + (msg ? ': ' + msg : '.');
   }
 
-  async function ask() {
-    var res = await fetch(API_URL, {
+  // Festes Antwortformat (Structured Outputs): Die API hält Claude an dieses Schema, damit jede vollständige Antwort lesbar ist.
+  function antwortSchema() {
+    var S = { type: 'string' };
+    function liste(x) { return { type: 'array', items: x }; }
+    function objekt(felder) { return { type: 'object', properties: felder, required: Object.keys(felder), additionalProperties: false }; }
+    function oderNull(x) { return { anyOf: [x, { type: 'null' }] }; }
+    var felder = {
+      antwort: liste(objekt({ sprache: { type: 'string', enum: ['de', 'es'] }, text: S })),
+      uebersetzung: S,
+      korrekturen: liste(objekt({ original: S, richtig: S, warum: S, kategorie: { type: 'string', enum: KATEGORIEN } })),
+      modus: { type: 'string', enum: ['gespraech', 'kennenlernen', 'kurs', 'erklaeren', 'vokabeln', 'lueckentext', 'rollenspiel'] },
+      frage_id: S,
+      bewertung: liste(objekt({ id: S, note: { type: 'integer', enum: [1, 2, 3, 4] } })),
+      lektion: S,
+      profil: liste(objekt({ feld: { type: 'string', enum: PROFIL_FELDER }, wert: S })),
+      antwort_sprache: { type: 'string', enum: ['de', 'es'] },
+      vokabel_bereich: S,
+      erklaerung: oderNull(objekt({
+        frage: S, thema: { type: 'string', enum: THEMEN }, blickwinkel: S, kurz: S, regel: S,
+        beispiele: liste(objekt({ es: S, de: S })), kolumbien: S,
+        uebung: objekt({ aufgabe: S, saetze: liste(objekt({ luecke: S, loesung: S, de: S })) })
+      })),
+      woerter: liste(objekt({ es: S, de: S }))
+    };
+    if (gart === 'rollenspiel') {
+      felder.rolle = S;
+      felder.ziele_vorschlag = liste(S);
+      felder.ziele_erledigt = liste({ type: 'integer' });
+      felder.abschluss = oderNull(objekt({ lob: S, tipps: liste(S) }));
+    }
+    return objekt(felder);
+  }
+
+  var ohneSchema = false;   // true, falls die API das Schema ablehnt: dann gilt nur die Formatbeschreibung in der Anweisung
+  function anfrage() {
+    var config = { effort: 'medium' };
+    if (!ohneSchema) config.format = { type: 'json_schema', schema: antwortSchema() };
+    return fetch(API_URL, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -1840,14 +1904,27 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       },
       body: JSON.stringify({
         model: modelEl.value || 'claude-sonnet-5-5',
-        max_tokens: 1000,
+        // Das interne Nachdenken zählt mit; zu knapp bemessen bricht die Antwort mitten in der Erklärung ab.
+        max_tokens: 16000,
+        output_config: config,
         system: systemBlocks(),
         messages: buildMessages()
       })
-    });
-    var body = null;
+    }).catch(function () { throw new Error('Keine Verbindung zu Claude. Prüfe die Internetverbindung.'); });
+  }
+
+  async function ask() {
+    var res = await anfrage(), body = null;
     try { body = await res.json(); } catch (e) {}
+    if (res.status === 400 && !ohneSchema && /output_config|schema|format/i.test((body && body.error && body.error.message) || '')) {
+      ohneSchema = true;
+      res = await anfrage(); body = null;
+      try { body = await res.json(); } catch (e) {}
+    }
     if (!res.ok) { var err = new Error(explainError(res.status, body)); err.status = res.status; throw err; }
+    var grund = body && body.stop_reason;
+    if (grund === 'max_tokens') throw new Error('Die Antwort wurde zu lang und ist abgebrochen. Schick deine Nachricht bitte noch einmal oder stell die Frage etwas kleiner.');
+    if (grund === 'refusal') throw new Error('Darauf konnte Charlemos nicht antworten. Formuliere deine Nachricht bitte etwas anders.');
     var text = '';
     if (body && Array.isArray(body.content)) {
       body.content.forEach(function (c) { if (c.type === 'text') text += c.text; });
@@ -1893,7 +1970,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       pending.remove();
       turns.pop();
       var m = (e && e.message) || '';
-      if (e instanceof TypeError || /fetch|network|load failed/i.test(m)) m = 'Keine Verbindung zu Claude. Prüfe die Internetverbindung.';
+      if (e instanceof TypeError) m = 'Die Antwort ließ sich nicht anzeigen. Schick deine Nachricht bitte noch einmal.';
       addError(m || 'Die Antwort hat nicht geklappt.');
       input.value = text;
     } finally {
@@ -2036,6 +2113,9 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     stopListening(true);
     try { neuDlg.showModal(); } catch (e) { neuStarten(null); }
   });
+
+  // Bittet den Browser, den Lernstand bei Platzmangel nicht von selbst zu löschen.
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
 
   startConversation();
 })();
