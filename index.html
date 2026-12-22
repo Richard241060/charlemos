@@ -219,6 +219,63 @@ textarea {
 .miclang { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
 .miclang .chip { padding: 3px 12px; }
 .status { min-height: 1.2em; margin: 0; color: var(--muted); font-size: 0.88rem; }
+/* Reiter */
+.tabs { display: flex; gap: 6px; padding-top: 8px; }
+.tabs button { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 0; font-weight: 600; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* Gelernt */
+#gelernt { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-block: 10px 24px; }
+#gelernt h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 18px 0 8px; }
+#gelernt h3 { font-size: .9rem; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.filter { display: flex; gap: 8px; margin-bottom: 6px; }
+.filter input, .filter select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 16px; min-width: 0; }
+.filter input { flex: 1; }
+.stein { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 6px; justify-items: start; }
+.stein .kopf { display: flex; justify-content: space-between; gap: 8px; width: 100%; }
+.bar { width: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.wort { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.wort .s { font-weight: 600; }
+.wort .d { color: var(--muted); }
+.gitem { display: grid; gap: 2px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; }
+.gitem .gt { font-weight: 600; }
+/* Erklärungen */
+.teach { background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+.teach summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.teach .tq { font-weight: 600; }
+.teach .tt { font-size: .8rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+.teach .in { display: grid; gap: 8px; padding-top: 8px; }
+.teach p { margin: 0; }
+.teach .bw { font-size: .85rem; color: var(--muted); }
+.teach .kurz { font-weight: 600; }
+.teach .regel { white-space: pre-line; }
+.ex { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ex li { display: flex; gap: 8px; align-items: flex-start; }
+.ex .s { font-weight: 600; }
+.ex .d { color: var(--muted); font-size: .92rem; }
+.mini { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: transparent; display: inline-grid; place-items: center; cursor: pointer; }
+.mini svg { width: 15px; height: 15px; }
+.tip { background: var(--user); border-radius: 8px; padding: 8px 10px; font-size: .95rem; }
+.uebung { border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 8px; }
+.uebung .aufg { font-weight: 600; }
+.gap .satz input { width: 7.5em; margin: 0 4px; border: none; border-bottom: 2px solid var(--accent); background: transparent; font-size: 16px; padding: 2px 4px; }
+.gap .res { font-size: .92rem; color: var(--muted); align-self: center; }
+.fix ul { margin: 4px 0 0; padding-left: 18px; }
+.fix .warum { display: block; font-size: .9rem; opacity: .85; }
+.woerter .chip[disabled] { opacity: .6; cursor: default; }
+.abschluss { background: var(--user); border-radius: 12px; padding: 10px 12px; }
+.abschluss ul { margin: 4px 0 0; padding-left: 18px; }
+/* Rollenspiel-Ziele */
+#ziele { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: .92rem; }
+#ziele ul { list-style: none; margin: 4px 0 0; padding: 0; }
+#ziele li.ok { color: var(--accent); }
+/* Dialog Neues Gespräch */
+dialog#neu { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); width: min(32rem, 94vw); max-height: 88vh; overflow-y: auto; padding: 16px; }
+dialog#neu::backdrop { background: rgba(0, 0, 0, .35); }
+dialog#neu h2 { font-family: var(--font-display); margin: 0 0 12px; }
+dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
+.szenen { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.szene { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .typing i, .round.mic[aria-pressed="true"] { animation: none; }
 }
@@ -241,6 +298,11 @@ textarea {
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button role="tab" id="tabSprechen" type="button" aria-selected="true">Sprechen</button>
+    <button role="tab" id="tabGelernt" type="button" aria-selected="false">Gelernt</button>
+  </nav>
+
   <section id="settings" hidden aria-label="Einstellungen">
     <label class="field" for="apiKey">
       <span>API-Schlüssel (bleibt nur auf diesem Gerät)</span>
@@ -258,6 +320,15 @@ textarea {
         <button class="btn ghost" id="resetVocab" type="button" hidden>Lernstand zurücksetzen</button>
       </div>
       <p class="hint" id="vocabState"></p>
+    </div>
+    <div class="field">
+      <span>Lernstand sichern oder auf ein anderes Gerät übertragen</span>
+      <div class="row">
+        <button class="btn ghost" id="exportBtn" type="button">Lernstand sichern</button>
+        <button class="btn ghost" id="importBtn" type="button">Lernstand laden …</button>
+        <input id="importFile" type="file" hidden>
+      </div>
+      <p class="hint" id="exportState">Die Sicherung enthält Profil, Lektion, Vokabeln, Erklärungen und Gespräche – nicht den API-Schlüssel.</p>
     </div>
     <div class="field">
       <span>Lernerprofil (entsteht im Gespräch)</span>
@@ -321,7 +392,24 @@ textarea {
     <button class="btn ghost" id="testVoice" type="button">Stimme testen</button>
   </section>
 
+  <div id="ziele" hidden aria-label="Ziele im Rollenspiel"></div>
   <main id="log" aria-live="polite"></main>
+
+  <section id="gelernt" hidden aria-label="Gelernt">
+    <p class="hint" id="gStand"></p>
+    <h2>Stolpersteine</h2>
+    <div id="gSteine"></div>
+    <h2>Meine Erklärungen <span class="hint" id="eAnzahl"></span></h2>
+    <div class="filter">
+      <input id="eSuche" type="search" placeholder="Suchen …" aria-label="Erklärungen durchsuchen">
+      <select id="eThema" aria-label="Thema"><option value="">Alle Themen</option></select>
+    </div>
+    <div id="eListe"></div>
+    <h2>Meine Wörter</h2>
+    <div id="wListe"></div>
+    <h2>Deine Gespräche</h2>
+    <div id="gListe"></div>
+  </section>
 
   <footer>
     <div class="miclang">
@@ -340,6 +428,20 @@ textarea {
     <p class="status" id="status" role="status"></p>
   </footer>
 </div>
+
+<dialog id="neu" aria-label="Neues Gespräch">
+  <h2>Neues Gespräch</h2>
+  <button class="btn" id="neuFrei" type="button">Plaudern, Lektion, Vokabeln, Fragen</button>
+  <p class="hint">Oder ein Rollenspiel in Kolumbien – mit drei Zielen, die du erreichen sollst:</p>
+  <div id="szenen" class="szenen"></div>
+  <label class="field" for="eigeneSzene"><span>Eigene Szene</span>
+    <input id="eigeneSzene" type="text" placeholder="z. B. Beim Friseur in Bogotá">
+  </label>
+  <div class="row">
+    <button class="btn ghost" id="eigeneLos" type="button">Eigene Szene starten</button>
+    <button class="btn ghost" id="neuZu" type="button">Abbrechen</button>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -665,11 +767,45 @@ textarea {
       row.appendChild(tr);
     }
     m.appendChild(row);
-    if (data.korrektur) {
+    if (data.korrekturen && data.korrekturen.length) {
+      var fx = el('div', 'fix');
+      fx.appendChild(el('strong', null, data.korrekturen.length > 1 ? 'Korrekturen' : 'Korrektur'));
+      var ul = el('ul');
+      data.korrekturen.forEach(function (k) {
+        var li = el('li');
+        li.appendChild(document.createTextNode((k.original ? '„' + k.original + '“ → ' : '') + '„' + (k.richtig || '') + '“'));
+        if (k.warum) li.appendChild(el('span', 'warum', k.warum));
+        ul.appendChild(li);
+      });
+      fx.appendChild(ul);
+      m.appendChild(fx);
+    } else if (data.korrektur) {
       var f = el('div', 'fix');
       f.appendChild(el('strong', null, 'Korrektur: '));
       f.appendChild(document.createTextNode(data.korrektur));
       m.appendChild(f);
+    }
+    if (data.erklaerung) m.appendChild(erklaerKarte(data.erklaerung, null, true));
+    if (data.woerter && data.woerter.length) {
+      var wr = el('div', 'row woerter');
+      data.woerter.forEach(function (w) {
+        var c = el('button', 'chip'); c.type = 'button';
+        var drin = wortBekannt(w.es);
+        c.textContent = (drin ? '✓ ' : '＋ ') + w.es + (w.de ? ' – ' + w.de : '');
+        c.disabled = drin;
+        c.title = drin ? 'Schon in deinen Vokabeln' : 'In meine Vokabeln';
+        c.addEventListener('click', function () { if (wortMerken(w)) { c.textContent = '✓ ' + w.es + (w.de ? ' – ' + w.de : ''); c.disabled = true; } });
+        wr.appendChild(c);
+      });
+      m.appendChild(wr);
+    }
+    if (data.abschluss) {
+      var ab = el('div', 'abschluss');
+      ab.appendChild(el('strong', null, 'Rollenspiel geschafft! '));
+      if (data.abschluss.lob) ab.appendChild(document.createTextNode(data.abschluss.lob));
+      var tipps = (data.abschluss.tipps || []).filter(Boolean);
+      if (tipps.length) { var tu = el('ul'); tipps.forEach(function (t) { tu.appendChild(el('li', null, t)); }); ab.appendChild(tu); }
+      m.appendChild(ab);
     }
     log.appendChild(m);
     scrollDown();
@@ -943,7 +1079,8 @@ textarea {
       else if (c.due <= now) due.push(v);
     });
     due.sort(function (a, b) { return cards[a.k].due - cards[b.k].due; });
-    fresh.sort(function (x, y) { return mischwert(x) - mischwert(y); });
+    // Wörter, die sie sich selbst im Gespräch gemerkt hat, kommen bei den neuen zuerst.
+    fresh.sort(function (x, y) { return ((x.l === EIGENE_WOERTER ? 0 : 1) - (y.l === EIGENE_WOERTER ? 0 : 1)) || (mischwert(x) - mischwert(y)); });
     return due.slice(0, n).concat(fresh.slice(0, Math.max(0, n - due.length)));
   }
   function knownSet(n) {
@@ -976,6 +1113,15 @@ textarea {
 
   var PROFIL_FELDER = ['ziel', 'zielregion', 'varietaet', 'niveau', 'sitzungsdauer', 'modalitaet', 'rollenspiel', 'korrektur_stil', 'sprachanteil', 'andere_sprachen'];
   function applyResult(data) {
+    if (data.erklaerung) { var ein = erklaerungSpeichern(data.erklaerung); data.erklaerung.thema = ein.thema; }
+    fehlerSammeln(data.korrekturen);
+    if (gart === 'rollenspiel' && gszene) {
+      if (data.rolle && !gszene.rolle) gszene.rolle = data.rolle.slice(0, 120);
+      if (data.ziele_vorschlag.length && !(gszene.ziele || []).length) gszene.ziele = data.ziele_vorschlag;
+      (data.ziele_erledigt || []).forEach(function (n) { if (gerledigt.indexOf(n) === -1 && n <= (gszene.ziele || []).length) gerledigt.push(n); });
+      if (data.abschluss) gabgeschlossen = true;
+      zieleZeigen();
+    }
     applyRatings(data.bewertung);
     setBereich(data.vokabel_bereich);
     if (data.antwort_sprache === 'de' || data.antwort_sprache === 'es') setMicLang(data.antwort_sprache);
@@ -1063,6 +1209,427 @@ textarea {
   showVocabState();
   showProfil();
 
+
+  /* ---------- Gelernt: Erklärungen, Gespräche, Stolpersteine, eigene Wörter (nur auf diesem Gerät) ---------- */
+  var THEMEN = ['Verben im Präsens', 'Vergangenheit', 'Zukunft & Verbverbindungen', 'ser, estar & hay', 'Pronomen', 'Artikel, Nomen & Adjektive', 'Präpositionen', 'gustar & Co.', 'Fragen & Satzbau', 'Wortschatz & Bedeutung', 'Aussprache & Schreibung', 'Kolumbianisch', 'Sonstiges'];
+  var KATEGORIEN = ['Verbform', 'Vergangenheit', 'ser/estar/hay', 'Artikel & Geschlecht', 'Pronomen', 'Präpositionen', 'gustar & Co.', 'Wortstellung', 'Wortschatz', 'Akzente & Rechtschreibung', 'Sonstiges'];
+  var EIGENE_WOERTER = 'Gespräch';     // Lektionskennung für Wörter, die sie sich im Gespräch merkt
+  var SZENEN = [
+    { id: 'almuerzo', titel: 'Mittagessen in Bogotá', ort: 'Ein kleines Lokal mit „almuerzo ejecutivo“', rolle: 'Mesera (Bedienung) in einem Mittagslokal in Bogotá',
+      ziele: ['Einen Tisch bekommen und das Tagesmenü bestellen', 'Ein Getränk bestellen, zum Beispiel einen frischen Saft', 'Nach der Rechnung fragen und bezahlen'],
+      es: '¡Buenas tardes! Bienvenida. ¿Mesa para cuántas personas?', de: 'Guten Tag! Willkommen. Ein Tisch für wie viele Personen?' },
+    { id: 'cafe', titel: 'Un tinto, por favor', ort: 'Eine Cafetería an der Ecke', rolle: 'Verkäufer in einer kleinen Cafetería',
+      ziele: ['Einen Kaffee mit „¿Me regala…?“ bestellen', 'Etwas Gebäck dazu bestellen (pandebono, almojábana …)', 'Fragen, was alles zusammen kostet'],
+      es: '¡Hola! A la orden. ¿Qué le provoca?', de: 'Hallo! Bitte schön. Worauf haben Sie Lust?' },
+    { id: 'mercado', titel: 'Auf dem Markt', ort: 'Ein Obststand auf der Plaza de mercado', rolle: 'Obstverkäuferin auf einem Markt in Bogotá',
+      ziele: ['Nach einer Frucht fragen, die du nicht kennst', 'Eine Menge kaufen (una libra, un kilo …)', 'Nach dem Preis fragen und um eine „ñapa“ (kleine Zugabe) bitten'],
+      es: '¡Buenos días, mi reina! ¿Qué va a llevar hoy? Tenemos lulo, mango y guanábana bien fresquitos.', de: 'Guten Morgen, meine Liebe! Was nehmen Sie heute mit? Wir haben ganz frische Lulo, Mango und Guanábana.' },
+    { id: 'drogueria', titel: 'In der Droguería', ort: 'Eine Apotheke im Viertel', rolle: 'Mitarbeiter einer Droguería',
+      ziele: ['Sagen, was dir fehlt (Kopfweh, Erkältung …)', 'Nach einem Mittel fragen und wie man es nimmt', 'Bezahlen und dich verabschieden'],
+      es: 'Buenas, a la orden. ¿En qué le puedo ayudar?', de: 'Guten Tag, bitte schön. Wie kann ich Ihnen helfen?' },
+    { id: 'taxi', titel: 'Im Taxi', ort: 'Eine Taxifahrt durch Bogotá', rolle: 'Taxifahrer in Bogotá',
+      ziele: ['Dein Ziel nennen (Calle … con Carrera …)', 'Fragen, wie lange die Fahrt dauert', 'Nach dem Preis fragen und bezahlen'],
+      es: 'Buenas tardes, señora. ¿Para dónde vamos?', de: 'Guten Tag. Wohin fahren wir?' },
+    { id: 'camino', titel: 'Nach dem Weg fragen', ort: 'Eine Straße im Zentrum von Bogotá', rolle: 'Hilfsbereite Passantin im Zentrum von Bogotá',
+      ziele: ['Fragen, wie du zum Museo del Oro kommst', 'Nachfragen, ob es weit ist oder wo du umsteigen musst', 'Dich bedanken und verabschieden'],
+      es: '¿Sí, señora? ¿Le puedo colaborar en algo?', de: 'Ja? Kann ich Ihnen irgendwie helfen?' },
+    { id: 'hotel', titel: 'Hotel in Cartagena', ort: 'Die Rezeption eines kleinen Hotels', rolle: 'Rezeptionist in einem Hotel in Cartagena',
+      ziele: ['Ein Zimmer für drei Nächte reservieren', 'Fragen, ob das Frühstück inbegriffen ist', 'Dich beschweren: Die Klimaanlage funktioniert nicht'],
+      es: '¡Buenas noches y bienvenida a Cartagena! ¿Tiene reserva?', de: 'Guten Abend und willkommen in Cartagena! Haben Sie eine Reservierung?' },
+    { id: 'tienda', titel: 'Tienda de barrio', ort: 'Der kleine Laden an der Ecke', rolle: 'Besitzer einer Tienda de barrio',
+      ziele: ['Drei Dinge einkaufen', 'Fragen, ob es etwas gibt, das du nicht siehst', 'Bar bezahlen und das Wechselgeld prüfen'],
+      es: '¡Buenas, veci! ¿Qué necesita hoy?', de: 'Hallo, Nachbarin! Was brauchen Sie heute?' },
+    { id: 'ropa', titel: 'Kleidung kaufen', ort: 'Ein Geschäft im Einkaufszentrum', rolle: 'Verkäuferin in einem Bekleidungsgeschäft',
+      ziele: ['Nach Größe und Farbe fragen', 'Etwas anprobieren und sagen, wie es passt', 'Zwei Teile vergleichen und eins kaufen'],
+      es: '¡Hola! Bienvenida. ¿Le puedo mostrar algo?', de: 'Hallo! Willkommen. Darf ich Ihnen etwas zeigen?' },
+    { id: 'familia', titel: 'Familie vorstellen', ort: 'Bei einer kolumbianischen Nachbarin zu Besuch', rolle: 'Freundliche kolumbianische Nachbarin bei einem Kaffee',
+      ziele: ['Deine Familie vorstellen (Namen, Beruf, Alter)', 'Nach ihrer Familie fragen', 'Ein Treffen für das Wochenende vorschlagen'],
+      es: '¡Qué rico que vino! Siga, siga. ¿Le provoca un tintico? Cuénteme, ¿cómo es su familia?', de: 'Wie schön, dass Sie gekommen sind! Kommen Sie rein. Möchten Sie einen kleinen Kaffee? Erzählen Sie, wie ist Ihre Familie?' },
+    { id: 'telefono', titel: 'Termin am Telefon', ort: 'Anruf bei einem Friseursalon', rolle: 'Rezeptionistin eines Friseursalons am Telefon',
+      ziele: ['Einen Termin vereinbaren (Tag und Uhrzeit)', 'Den Termin einmal verschieben', 'Deinen Namen buchstabieren'],
+      es: '¿Aló? Peluquería Bella, buenos días. ¿En qué le puedo servir?', de: 'Hallo? Friseursalon Bella, guten Morgen. Was kann ich für Sie tun?' }
+  ];
+  // Erklärungen aus Richards und Svenjas früheren Claude-Chats (Okt. 2025 bis Okt. 2026), einmalig übernommen.
+  var STARTERKLAERUNGEN = [{"id": "chat-20251007-vosotros", "zeit": 1759838400000, "thema": "Verben im Präsens", "frage": "vosotros oder nosotros – wer ist gemeint?", "kurz": "Die Verbendung verrät, wer handelt: -áis gehört zu vosotros (ihr), -amos zu nosotros (wir).", "regel": "• ¿Vosotros trabajáis en un hotel? – gefragt wird „ihr“, also die Endung -áis.\n• Wer für sich und andere antwortet, sagt „wir“: No, trabajamos en un restaurante.\n• Wer mit „ihr“ gefragt wird, antwortet mit „wir“ – genau wie im Deutschen.", "beispiele": [{"es": "¿Ustedes trabajan en un hotel?", "de": "Arbeitet ihr in einem Hotel?"}, {"es": "No, trabajamos en un restaurante.", "de": "Nein, wir arbeiten in einem Restaurant."}, {"es": "¿Ustedes hablan inglés? – Sí, hablamos un poco.", "de": "Sprecht ihr Englisch? – Ja, wir sprechen ein bisschen."}], "kolumbien": "In Kolumbien sagt man nie vosotros. Statt „¿Vosotros trabajáis…?“ heißt es „¿Ustedes trabajan…?“ – mit derselben Endung wie bei „sie“ (ellos).", "uebung": {"aufgabe": "Setz die passende Verbform ein.", "saetze": [{"luecke": "¿Ustedes ___ (trabajar) en Bogotá?", "loesung": "trabajan", "de": "Arbeitet ihr in Bogotá?"}, {"luecke": "No, nosotros ___ (trabajar) en Medellín.", "loesung": "trabajamos", "de": "Nein, wir arbeiten in Medellín."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20251025-subjektpronomen", "zeit": 1761393600000, "thema": "Pronomen", "frage": "Subjektpronomen: yo, tú, él, ella, usted …", "kurz": "Subjektpronomen sagen, wer etwas tut. Weil das Verb die Person schon verrät, braucht man sie vor allem zum Betonen oder Gegenüberstellen.", "regel": "• yo = ich, tú = du, él / ella = er / sie, usted = Sie\n• nosotros / nosotras = wir, ustedes = ihr bzw. Sie (mehrere), ellos / ellas = sie\n• „María y yo“ zählt wie „wir“: María y yo somos de Toledo.\n• Ob él oder ella, entscheidet der Zusammenhang: „¿Habla él inglés?“ und „¿Habla ella inglés?“ sind beide richtig.", "beispiele": [{"es": "Sí, soy yo.", "de": "Ja, das bin ich."}, {"es": "Él no, pero mi amiga sí.", "de": "Er nicht, aber meine Freundin schon."}, {"es": "Tú eres Ricardo, ¿no?", "de": "Du bist Ricardo, oder?"}], "kolumbien": "vosotros / vosotras gibt es in Kolumbien nicht – dafür immer ustedes. Usted hörst du dort sehr oft, sogar unter Freunden.", "uebung": {"aufgabe": "Setz das passende Pronomen ein.", "saetze": [{"luecke": "Perdón, ¿es ___ la señora Ribas?", "loesung": "usted", "de": "Entschuldigung, sind Sie Frau Ribas?"}, {"luecke": "María y ___ somos de Alemania.", "loesung": "yo", "de": "María und ich sind aus Deutschland."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20251025-artikel-anrede", "zeit": 1761393600001, "thema": "Artikel, Nomen & Adjektive", "frage": "señor / señora – mit oder ohne Artikel?", "kurz": "Sprichst du jemanden direkt an, steht kein Artikel. Sprichst du über jemanden, steht el oder la davor.", "regel": "• Direkte Anrede, ohne Artikel: Buenos días, señor López.\n• Über jemanden reden, mit Artikel: La señora Pardo es de San Sebastián.\n• Auch in einer Frage über eine Person: ¿Es usted el señor Serrano?\n• Merkhilfe: Schaust du die Person an und redest mit ihr – kein Artikel.", "beispiele": [{"es": "Buenos días, señora Cañizares.", "de": "Guten Tag, Frau Cañizares."}, {"es": "¿Es usted el señor Serrano?", "de": "Sind Sie Herr Serrano?"}, {"es": "La señorita Pérez es de Madrid.", "de": "Frau Pérez ist aus Madrid."}], "kolumbien": "", "uebung": {"aufgabe": "Setz den Artikel ein.", "saetze": [{"luecke": "¿Dónde vive ___ señora Pardo?", "loesung": "la", "de": "Wo wohnt Frau Pardo?"}, {"luecke": "¿Es usted ___ señor Serrano?", "loesung": "el", "de": "Sind Sie Herr Serrano?"}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260304-verbendung", "zeit": 1772625600000, "thema": "Verben im Präsens", "frage": "Woran erkenne ich „ich“ oder „du“?", "kurz": "Im Spanischen verrät die Verbendung, wer handelt – deshalb lässt man yo und tú meistens weg.", "regel": "• tengo = ich habe · tienes = du hast · tiene = er / sie hat oder Sie haben\n• Die Endung ist wie ein Namensschild am Verb: -o für „ich“, -es bzw. -as für „du“.\n• Nur bei tiene ist es mehrdeutig; dann hilft der Zusammenhang oder ein ausdrückliches usted.", "beispiele": [{"es": "Tengo pan.", "de": "Ich habe Brot."}, {"es": "Tienes pan.", "de": "Du hast Brot."}, {"es": "¿Tiene usted pan?", "de": "Haben Sie Brot?"}], "kolumbien": "Weil in Kolumbien viele usted sagen, hörst du „¿Tiene…?“ besonders oft – meist ist dann dein Gegenüber gemeint, nicht „er“.", "uebung": {"aufgabe": "Setz die passende Form von tener ein.", "saetze": [{"luecke": "Yo ___ dos hermanos.", "loesung": "tengo", "de": "Ich habe zwei Geschwister."}, {"luecke": "¿Tú ___ tiempo hoy?", "loesung": "tienes", "de": "Hast du heute Zeit?"}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260304-frage-aussage", "zeit": 1772625600001, "thema": "Fragen & Satzbau", "frage": "Aussage oder Frage – woran erkenne ich das?", "kurz": "Die Wortstellung bleibt gleich. Geschrieben zeigt das ¿ die Frage an, gesprochen die Stimme, die am Ende nach oben geht.", "regel": "• Tienes pan. ↘ – Du hast Brot.\n• ¿Tienes pan? ↗ – Hast du Brot?\n• Das umgedrehte ¿ am Anfang kündigt die Frage schon an, bevor du das Verb liest.\n• Im Deutschen geht das auch: „Du hast Brot?“ mit fragender Stimme.", "beispiele": [{"es": "Tienes un carro.", "de": "Du hast ein Auto."}, {"es": "¿Tienes un carro?", "de": "Hast du ein Auto?"}, {"es": "¿Usted habla inglés?", "de": "Sprechen Sie Englisch?"}], "kolumbien": "", "uebung": null, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20260314-unregelmaessige-verben", "zeit": 1773489600000, "thema": "Verben im Präsens", "frage": "Unregelmäßige Verben: tener, poner, decir, venir …", "kurz": "Einige wichtige Verben haben in der ich-Form ein -go: tengo, pongo, digo, vengo, hago, salgo, traigo.", "regel": "• tener → tengo (ich habe) · poner → pongo (ich lege, stelle, tue hinein) · decir → digo (ich sage)\n• venir → vengo · hacer → hago · salir → salgo · traer → traigo\n• tener que + Infinitiv heißt „müssen“: Tengo que quedarme en casa.\n• Achte auf das Subjekt: mis padres sind „sie“ (Plural) → vienen, nicht vienes.\n• Deine eigene Beobachtung aus der Übung: tener zu oft, poner zu selten genommen.", "beispiele": [{"es": "Pongo yogur en la ensalada.", "de": "Ich tue Joghurt in den Salat."}, {"es": "Le digo que tengo que trabajar.", "de": "Ich sage ihm, dass ich arbeiten muss."}, {"es": "Mis papás vienen el sábado.", "de": "Meine Eltern kommen am Samstag."}], "kolumbien": "Für „Eltern“ sagt man in Kolumbien gern „mis papás“.", "uebung": {"aufgabe": "Setz die ich-Form ein.", "saetze": [{"luecke": "Yo ___ (poner) la mesa.", "loesung": "pongo", "de": "Ich decke den Tisch."}, {"luecke": "Lo siento, ___ (tener) que trabajar.", "loesung": "tengo", "de": "Tut mir leid, ich muss arbeiten."}]}, "quelle": "chat", "blickwinkel": ""}, {"id": "chat-20261010-objektpronomen", "zeit": 1791633600000, "thema": "Pronomen", "frage": "Objektpronomen te, la, nos – und conmigo", "kurz": "Kleine Pronomen wie te, la, nos ersetzen eine Person und stehen vor dem Verb. Nach con heißt es conmigo und contigo.", "regel": "• te = dich / dir: No te olvido. Te llamo mañana.\n• la = sie (eine Frau, als Objekt): La veo muy poco.\n• Nach Präpositionen steht die betonte Form: con ella, para mí – aber con + mí wird conmigo, con + ti wird contigo.\n• Bei encantar und gustar steht das indirekte Pronomen: A nosotras nos encanta estar juntas.", "beispiele": [{"es": "Te llamo esta noche.", "de": "Ich rufe dich heute Abend an."}, {"es": "¿Vienes conmigo?", "de": "Kommst du mit mir?"}, {"es": "Nos encanta la música.", "de": "Wir lieben Musik."}], "kolumbien": "Mit usted heißt es in Kolumbien oft „la llamo“ statt „te llamo“: ¿La llamo mañana, señora?", "uebung": {"aufgabe": "Setz das passende Wort ein.", "saetze": [{"luecke": "¿Quieres ir al cine ___ (mit mir)?", "loesung": "conmigo", "de": "Willst du mit mir ins Kino gehen?"}, {"luecke": "A nosotros ___ encanta el café.", "loesung": "nos", "de": "Wir lieben Kaffee."}]}, "quelle": "chat", "blickwinkel": ""}];
+
+  var erklaerungen = readJSON('erklaerungen', []);
+  if (store.get('erklImport', '') !== '1') {
+    var schonDa = {};
+    erklaerungen.forEach(function (e) { schonDa[e.id] = 1; });
+    STARTERKLAERUNGEN.forEach(function (e) { if (!schonDa[e.id]) erklaerungen.push(e); });
+    erklaerungen.sort(function (a, b) { return (b.zeit || 0) - (a.zeit || 0); });
+    if (writeJSON('erklaerungen', erklaerungen)) store.set('erklImport', '1');
+  }
+
+  // Speichern mit Ausweg: Ist der Gerätespeicher voll, gehen zuerst die ältesten Gespräche.
+  function sicher(key, v) {
+    if (writeJSON(key, v)) return true;
+    var metas = readJSON('gespraeche', []);
+    while (metas.length > 3) {
+      var alt = metas.pop();
+      store.del('g.' + alt.id);
+      writeJSON('gespraeche', metas);
+      if (writeJSON(key, v)) return true;
+    }
+    setStatus('Der Speicher auf diesem Gerät ist voll. Sichere deinen Lernstand unter Einstellungen.');
+    return false;
+  }
+  function txt(v) { return v == null ? '' : String(v); }
+
+  function erklaerungSpeichern(e) {
+    var eintrag = {
+      id: 'e' + Date.now().toString(36), zeit: Date.now(), frage: txt(e.frage).slice(0, 160),
+      thema: THEMEN.indexOf(e.thema) !== -1 ? e.thema : 'Sonstiges', blickwinkel: txt(e.blickwinkel), kurz: txt(e.kurz), regel: txt(e.regel),
+      beispiele: (e.beispiele || []).slice(0, 5), kolumbien: txt(e.kolumbien), uebung: e.uebung || null, quelle: 'gespraech', gid: gid
+    };
+    erklaerungen.unshift(eintrag);
+    if (erklaerungen.length > 400) erklaerungen.length = 400;
+    sicher('erklaerungen', erklaerungen);
+    return eintrag;
+  }
+
+  function fehlerSammeln(list) {
+    if (!list || !list.length) return;
+    var fehler = readJSON('fehler', []);
+    list.forEach(function (k) {
+      fehler.unshift({ zeit: Date.now(), kategorie: KATEGORIEN.indexOf(k.kategorie) !== -1 ? k.kategorie : 'Sonstiges',
+        original: txt(k.original).slice(0, 200), richtig: txt(k.richtig).slice(0, 200), warum: txt(k.warum).slice(0, 300) });
+    });
+    if (fehler.length > 300) fehler.length = 300;
+    sicher('fehler', fehler);
+  }
+
+  function wortBekannt(es) { var k = txt(es).toLowerCase().trim(); return vocab.some(function (v) { return v.k === k; }); }
+  function wortMerken(w) {
+    var k = txt(w.es).toLowerCase().trim();
+    if (!k || wortBekannt(k)) return false;
+    vocab.push({ k: k, es: txt(w.es).trim(), de: txt(w.de).trim(), h: '', t: 0, l: EIGENE_WOERTER });
+    indexVocab(); saveVocab(); showVocabState();
+    return true;
+  }
+  function wortEntfernen(v) {
+    var i = vocab.indexOf(v);
+    if (i === -1) return;
+    vocab.splice(i, 1);
+    if (cards[v.k]) { delete cards[v.k]; writeJSON('fsrs', cards); }
+    indexVocab(); saveVocab(); showVocabState();
+  }
+
+  /* Das laufende Gespräch: wird nach jeder Antwort gespeichert und ist unter „Gelernt“ wieder zu öffnen. */
+  var gid = '', glog = [], gart = 'gespraech', gszene = null, gerledigt = [], gabgeschlossen = false;
+  function gespraechSpeichern() {
+    var ersteFrage = glog.filter(function (x) { return x.rolle === 'user'; })[0];
+    if (!ersteFrage) return;
+    var titel = gszene ? 'Rollenspiel: ' + gszene.titel : txt(ersteFrage.text).slice(0, 70);
+    var metas = readJSON('gespraeche', []).filter(function (x) { return x.id !== gid; });
+    metas.unshift({ id: gid, zeit: Date.now(), titel: titel, n: glog.length, art: gart });
+    while (metas.length > 25) { var alt = metas.pop(); store.del('g.' + alt.id); }
+    writeJSON('gespraeche', metas);
+    sicher('g.' + gid, { turns: turns.slice(-60), log: glog.slice(-60), art: gart, szene: gszene, erledigt: gerledigt, abgeschlossen: gabgeschlossen });
+  }
+  function gespraechOeffnen(id) {
+    var g = readJSON('g.' + id, null);
+    if (!g || !g.log) { setStatus('Dieses Gespräch ist auf diesem Gerät nicht mehr gespeichert.'); return; }
+    stopListening(true);
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    gid = id; glog = g.log; turns = g.turns || []; gart = g.art || 'gespraech'; gszene = g.szene || null;
+    gerledigt = g.erledigt || []; gabgeschlossen = !!g.abgeschlossen;
+    log.innerHTML = '';
+    glog.forEach(function (x) { if (x.rolle === 'user') addUser(x.text); else if (x.data) addBot(x.data); });
+    zeige('sprechen');
+    zieleZeigen();
+    setStatus('Gespräch vom ' + new Date(parseInt(id.slice(1), 36) || Date.now()).toLocaleDateString('de-DE') + ' – du kannst einfach weitermachen.');
+  }
+
+  /* Rollenspiele */
+  function szenenBeginn(sz) {
+    if (sz.eigen) {
+      return { parts: [{ sprache: 'de', text: 'Eigene Szene: ' + sz.titel + '. Ich überlege mir eine passende Rolle und drei Ziele für dich. Schreib oder sag „¡Empecemos!“, dann geht es los.' }],
+        uebersetzung: '', korrektur: '', modus: 'rollenspiel' };
+    }
+    return { parts: [{ sprache: 'de', text: 'Rollenspiel: ' + sz.titel + ' – ' + sz.ort + '. Deine Ziele stehen oben.' }, { sprache: 'es', text: sz.es }],
+      uebersetzung: sz.de, korrektur: '', modus: 'rollenspiel' };
+  }
+  function rollenspielText() {
+    if (gart !== 'rollenspiel' || !gszene) return '';
+    var z = gszene.ziele || [];
+    return [
+      'ROLLENSPIEL – das ist jetzt ein Rollenspiel. Szene: ' + gszene.titel + (gszene.ort ? ' – ' + gszene.ort : '') + '.',
+      gszene.rolle ? 'Du spielst: ' + gszene.rolle + '.' : 'Wähle selbst eine passende Gegenrolle und nenne sie im Feld "rolle".',
+      z.length ? 'Svenjas Ziele: ' + z.map(function (x, i) { return (i + 1) + ') ' + x; }).join('  ') : 'Lege im Feld "ziele_vorschlag" genau 3 kurze, A2-gerechte Ziele auf Deutsch fest, die Svenja in dieser Szene erreichen soll, und beginne dann in deiner Rolle.',
+      'Bleib in deiner Rolle und sprich Svenja mit usted an, wie es in Kolumbien in dieser Situation üblich ist. Der spanische Teil von "antwort" ist, was deine Figur sagt: natürlich, 1 bis 3 Sätze, auf Svenjas Niveau. Führe die Szene so, dass Svenja ihre Ziele selbst erreichen kann – nimm ihr die Arbeit nicht ab, gib aber kleine Anstöße, wenn sie feststeckt. Der deutsche Teil enthält nur Hilfen oder Hinweise und darf leer sein. Korrekturen und Erklärungen wie immer in "korrekturen" und "erklaerung"; im spanischen Teil bleibst du trotzdem in der Rolle.',
+      'Zusätzliche Felder im JSON: "ziele_erledigt": die Nummern (ab 1) ALLER Ziele, die Svenja bisher erreicht hat; "abschluss": null – außer wenn alle Ziele erreicht sind oder Svenja aufhören möchte, dann {"lob":"was gut lief, 1–2 Sätze auf Deutsch","tipps":["1 bis 2 konkrete Tipps auf Deutsch"]}, und deine Figur verabschiedet sich' + (gszene.rolle ? '.' : '; "rolle": wen du spielst; "ziele_vorschlag": ["…","…","…"].'),
+      gabgeschlossen ? 'Das Rollenspiel ist abgeschlossen. Sprich jetzt wieder als Lehrerin mit ihr, außer sie möchte weiterspielen.' : ''
+    ].join('\n') + '\n';
+  }
+  var zieleEl = $('ziele');
+  function zieleZeigen() {
+    var z = (gart === 'rollenspiel' && gszene && gszene.ziele) || [];
+    zieleEl.innerHTML = '';
+    zieleEl.hidden = !z.length || !$('gelernt').hidden;
+    if (!z.length) return;
+    zieleEl.appendChild(el('strong', null, gszene.titel + (gszene.rolle ? ' · ' + gszene.rolle : '')));
+    var ul = el('ul');
+    z.forEach(function (x, i) {
+      var ok = gerledigt.indexOf(i + 1) !== -1;
+      var li = el('li', ok ? 'ok' : '', (ok ? '✓ ' : '○ ') + x);
+      ul.appendChild(li);
+    });
+    zieleEl.appendChild(ul);
+  }
+
+  /* Anzeige einer Erklärung – im Gespräch und unter „Gelernt“ */
+  function normA(s) { return txt(s).toLowerCase().replace(/[¿?¡!.,;:"'«»„“”()]/g, '').replace(/\s+/g, ' ').trim(); }
+  function ohneAkzent(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function uebungBox(u) {
+    var box = el('div', 'uebung');
+    box.appendChild(el('p', 'aufg', u.aufgabe || 'Probier es aus: Setz das passende Wort ein.'));
+    (u.saetze || []).slice(0, 3).forEach(function (s) {
+      var g = el('div', 'gap');
+      var satz = el('div', 'satz');
+      var teile = txt(s.luecke).split(/_{2,}/);
+      var inp = el('input'); inp.type = 'text'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Lücke');
+      satz.appendChild(document.createTextNode(teile[0] || ''));
+      satz.appendChild(inp);
+      satz.appendChild(document.createTextNode(teile.slice(1).join(' ___ ')));
+      g.appendChild(satz);
+      var res = el('div', 'res');
+      var b = el('button', 'chip', 'Prüfen'); b.type = 'button';
+      b.addEventListener('click', function () {
+        var a = normA(inp.value), ziele = txt(s.loesung).split(/\s*\/\s*/).map(normA);
+        if (!a) { res.textContent = 'Schreib erst etwas in die Lücke.'; return; }
+        if (ziele.indexOf(a) !== -1) res.textContent = '✓ Richtig! ' + (s.de || '');
+        else if (ziele.map(ohneAkzent).indexOf(ohneAkzent(a)) !== -1) res.textContent = 'Fast – achte auf den Akzent: ' + s.loesung;
+        else res.textContent = 'Lösung: ' + s.loesung + (s.de ? ' – ' + s.de : '');
+      });
+      var row = el('div', 'row'); row.appendChild(b); row.appendChild(res);
+      g.appendChild(row);
+      box.appendChild(g);
+    });
+    return box;
+  }
+  function erklaerKarte(e, eintrag, offen) {
+    var d = el('details', 'teach');
+    if (offen) d.open = true;
+    var sum = el('summary');
+    sum.appendChild(el('span', 'tq', e.frage || 'Erklärung'));
+    if (e.thema) sum.appendChild(el('span', 'tt', e.thema));
+    d.appendChild(sum);
+    var inn = el('div', 'in');
+    if (e.blickwinkel) inn.appendChild(el('p', 'bw', 'Blickwinkel: ' + e.blickwinkel));
+    if (e.kurz) inn.appendChild(el('p', 'kurz', e.kurz));
+    if (e.regel) inn.appendChild(el('p', 'regel', e.regel));
+    if (e.beispiele && e.beispiele.length) {
+      var ul = el('ul', 'ex');
+      e.beispiele.forEach(function (x) {
+        if (!x || !x.es) return;
+        var li = el('li');
+        var sp = el('button', 'mini'); sp.type = 'button'; sp.innerHTML = ICON_SPEAK; sp.setAttribute('aria-label', 'Vorlesen');
+        sp.addEventListener('click', function () { unlockAudio(); speakParts([{ sprache: 'es', text: x.es }]); });
+        li.appendChild(sp);
+        var t = el('div'); t.appendChild(el('div', 's', x.es)); if (x.de) t.appendChild(el('div', 'd', x.de));
+        li.appendChild(t);
+        ul.appendChild(li);
+      });
+      inn.appendChild(ul);
+    }
+    if (e.kolumbien) { var k = el('div', 'tip'); k.appendChild(el('strong', null, 'In Kolumbien: ')); k.appendChild(document.createTextNode(e.kolumbien)); inn.appendChild(k); }
+    if (e.uebung && e.uebung.saetze && e.uebung.saetze.length) inn.appendChild(uebungBox(e.uebung));
+    var row = el('div', 'row');
+    var again = el('button', 'chip', eintrag ? 'Nochmal fragen' : 'Anders erklären'); again.type = 'button';
+    again.addEventListener('click', function () {
+      if (busy) return;
+      zeige('sprechen');
+      input.value = (eintrag ? 'Erklär mir das bitte noch einmal: ' : 'Erklär mir das bitte noch einmal anders: ') + (e.frage || 'diese Regel') + '.';
+      send();
+    });
+    row.appendChild(again);
+    if (eintrag && eintrag.gid && store.get('g.' + eintrag.gid, '')) {
+      var go = el('button', 'chip', 'Zum Gespräch'); go.type = 'button';
+      go.addEventListener('click', function () { if (!busy) gespraechOeffnen(eintrag.gid); });
+      row.appendChild(go);
+    }
+    if (eintrag && eintrag.quelle === 'chat') row.appendChild(el('span', 'hint', 'aus einem früheren Claude-Chat'));
+    inn.appendChild(row);
+    d.appendChild(inn);
+    return d;
+  }
+
+  /* Reiter */
+  var gelerntEl = $('gelernt'), footerEl = document.querySelector('footer');
+  function zeige(tab) {
+    var g = tab === 'gelernt';
+    $('tabSprechen').setAttribute('aria-selected', String(!g));
+    $('tabGelernt').setAttribute('aria-selected', String(g));
+    gelerntEl.hidden = !g; log.hidden = g; footerEl.hidden = g;
+    zieleZeigen();
+    if (g) { gelerntZeigen(); gelerntEl.scrollTop = 0; } else scrollDown();
+  }
+  $('tabSprechen').addEventListener('click', function () { zeige('sprechen'); });
+  $('tabGelernt').addEventListener('click', function () { stopListening(true); zeige('gelernt'); });
+
+  function tagText(ms) { return new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function gelerntZeigen() {
+    $('gStand').textContent = $('vocabState').textContent || 'Noch kein Kurspaket geladen.';
+    // Stolpersteine der letzten 60 Tage, mit Vergleich zu den 30 Tagen davor
+    var jetzt = Date.now(), T = 86400000, fehler = readJSON('fehler', []);
+    var zaehl = {}, frisch = {}, alt = {};
+    fehler.forEach(function (f) {
+      var tage = (jetzt - f.zeit) / T;
+      if (tage > 60) return;
+      zaehl[f.kategorie] = (zaehl[f.kategorie] || 0) + 1;
+      if (tage <= 30) frisch[f.kategorie] = (frisch[f.kategorie] || 0) + 1; else alt[f.kategorie] = (alt[f.kategorie] || 0) + 1;
+    });
+    var steine = Object.keys(zaehl).sort(function (a, b) { return zaehl[b] - zaehl[a]; }).slice(0, 5);
+    var sEl = $('gSteine'); sEl.innerHTML = '';
+    if (!steine.length) sEl.appendChild(el('p', 'hint', 'Noch keine. Hier sammelt sich, was Charlemos bei dir korrigiert – nach Art des Fehlers, damit du gezielt üben kannst.'));
+    var max = steine.length ? zaehl[steine[0]] : 1;
+    steine.forEach(function (kat) {
+      var r = el('div', 'stein');
+      var kopf = el('div', 'kopf');
+      kopf.appendChild(el('strong', null, kat));
+      var trend = frisch[kat] || 0, vorher = alt[kat] || 0;
+      kopf.appendChild(el('span', 'hint', zaehl[kat] + '× · ' + (vorher && trend < vorher ? 'seltener als vorher' : vorher && trend > vorher ? 'häufiger als vorher' : 'letzte 60 Tage')));
+      r.appendChild(kopf);
+      var bar = el('div', 'bar'); var fill = el('i'); fill.style.width = Math.max(8, Math.round(100 * zaehl[kat] / max)) + '%'; bar.appendChild(fill); r.appendChild(bar);
+      var bsp = fehler.filter(function (f) { return f.kategorie === kat && f.original; })[0];
+      if (bsp) r.appendChild(el('p', 'hint', '„' + bsp.original + '“ → „' + bsp.richtig + '“'));
+      var b = el('button', 'chip', 'Gezielt üben'); b.type = 'button';
+      b.addEventListener('click', function () { uebenStarten(kat); });
+      r.appendChild(b);
+      sEl.appendChild(r);
+    });
+    erklaerListe();
+    // Eigene Wörter
+    var wEl = $('wListe'); wEl.innerHTML = '';
+    var eigene = vocab.filter(function (v) { return v.l === EIGENE_WOERTER; });
+    if (!eigene.length) wEl.appendChild(el('p', 'hint', 'Noch keine. Tippe im Gespräch bei einem neuen Wort auf „＋“, dann kommt es hierher und in deine Vokabelwiederholung.'));
+    eigene.slice().reverse().forEach(function (v) {
+      var r = el('div', 'wort');
+      var t = el('div'); t.appendChild(el('span', 's', v.es)); t.appendChild(el('span', 'd', ' – ' + v.de));
+      r.appendChild(t);
+      var sp = el('button', 'mini'); sp.type = 'button'; sp.innerHTML = ICON_SPEAK; sp.setAttribute('aria-label', 'Vorlesen');
+      sp.addEventListener('click', function () { unlockAudio(); speakParts([{ sprache: 'es', text: v.es }]); });
+      var x = el('button', 'chip', 'Entfernen'); x.type = 'button';
+      x.addEventListener('click', function () {
+        if (x.dataset.sicher !== '1') { x.dataset.sicher = '1'; x.textContent = 'Wirklich entfernen?'; return; }
+        wortEntfernen(v); gelerntZeigen();
+      });
+      var rr = el('div', 'row'); rr.appendChild(sp); rr.appendChild(x); r.appendChild(rr);
+      wEl.appendChild(r);
+    });
+    // Gespräche
+    var gEl = $('gListe'); gEl.innerHTML = '';
+    var metas = readJSON('gespraeche', []);
+    if (!metas.length) gEl.appendChild(el('p', 'hint', 'Noch keine gespeicherten Gespräche. Ab jetzt wird jedes Gespräch hier abgelegt.'));
+    metas.forEach(function (m) {
+      var b = el('button', 'gitem'); b.type = 'button';
+      b.appendChild(el('span', 'gt', m.titel || 'Gespräch'));
+      b.appendChild(el('span', 'hint', tagText(m.zeit) + ' · ' + m.n + ' Beiträge'));
+      b.addEventListener('click', function () { if (!busy) gespraechOeffnen(m.id); });
+      gEl.appendChild(b);
+    });
+  }
+  function erklaerListe() {
+    var q = normA($('eSuche').value), th = $('eThema').value;
+    var eEl = $('eListe'); eEl.innerHTML = '';
+    var liste = erklaerungen.filter(function (e) {
+      if (th && e.thema !== th) return false;
+      if (!q) return true;
+      return normA([e.frage, e.kurz, e.regel, e.kolumbien].concat((e.beispiele || []).map(function (b) { return b.es + ' ' + b.de; })).join(' ')).indexOf(q) !== -1;
+    });
+    $('eAnzahl').textContent = erklaerungen.length ? '(' + erklaerungen.length + ')' : '';
+    if (!liste.length) { eEl.appendChild(el('p', 'hint', erklaerungen.length ? 'Keine Erklärung passt zur Suche.' : 'Noch keine. Jede Erklärung, die Charlemos dir gibt, wird hier abgelegt.')); return; }
+    THEMEN.forEach(function (t) {
+      var inT = liste.filter(function (e) { return (e.thema || 'Sonstiges') === t; });
+      if (!inT.length) return;
+      eEl.appendChild(el('h3', null, t + ' (' + inT.length + ')'));
+      inT.forEach(function (e) {
+        var k = erklaerKarte(e, e, false);
+        k.querySelector('summary').appendChild(el('span', 'hint', tagText(e.zeit)));
+        eEl.appendChild(k);
+      });
+    });
+  }
+  THEMEN.forEach(function (t) { var o = el('option', null, t); o.value = t; $('eThema').appendChild(o); });
+  $('eSuche').addEventListener('input', erklaerListe);
+  $('eThema').addEventListener('change', erklaerListe);
+
+  function uebenStarten(kat) {
+    if (busy) return;
+    var bsp = readJSON('fehler', []).filter(function (f) { return f.kategorie === kat && f.original; }).slice(0, 4)
+      .map(function (f) { return '„' + f.original + '“ → „' + f.richtig + '“'; });
+    startConversation();
+    zeige('sprechen');
+    input.value = 'Ich möchte gezielt üben: ' + kat + '.' + (bsp.length ? ' Meine letzten Fehler dazu: ' + bsp.join('; ') + '.' : '') +
+      ' Erklär mir bitte kurz die Regel und gib mir dann Satz für Satz kleine Übungen.';
+    send();
+  }
+
+  /* Neues Gespräch: frei oder als Rollenspiel */
+  var neuDlg = $('neu');
+  SZENEN.forEach(function (sz) {
+    var b = el('button', 'szene'); b.type = 'button';
+    b.appendChild(el('strong', null, sz.titel));
+    b.appendChild(el('span', 'hint', sz.ort));
+    b.addEventListener('click', function () { neuDlg.close(); neuStarten(sz); });
+    $('szenen').appendChild(b);
+  });
+  function neuStarten(sz) {
+    stopListening(true);
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    setStatus('');
+    startConversation(sz ? JSON.parse(JSON.stringify(sz)) : null);
+    zeige('sprechen');
+    if (sz && !sz.eigen && autoSpeakEl.checked) speakParts([{ sprache: 'es', text: sz.es }]);
+  }
+  $('neuFrei').addEventListener('click', function () { neuDlg.close(); neuStarten(null); });
+  $('eigeneLos').addEventListener('click', function () {
+    var t = $('eigeneSzene').value.trim();
+    if (!t) { $('eigeneSzene').focus(); return; }
+    neuDlg.close(); $('eigeneSzene').value = '';
+    neuStarten({ id: 'eigen', eigen: true, titel: t.slice(0, 80), ort: '', rolle: '', ziele: [] });
+  });
+  $('neuZu').addEventListener('click', function () { neuDlg.close(); });
+
+  /* Lernstand sichern und auf ein anderes Gerät übertragen (alles außer API-Schlüssel und Gerätestimmen) */
+  var NUR_GERAET = ['apiKey', 'voice', 'voiceDe', 'micEs'];
+  $('exportBtn').addEventListener('click', function () {
+    var daten = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.indexOf('charlemos.') === 0 && NUR_GERAET.indexOf(key.slice(10)) === -1) daten[key.slice(10)] = localStorage.getItem(key);
+    }
+    var datei = JSON.stringify({ format: 'charlemos-lernstand', version: 1, zeit: new Date().toISOString(), daten: daten });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([datei], { type: 'application/json' }));
+    a.download = 'Charlemos-Lernstand-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    $('exportState').textContent = 'Gesichert (' + Math.round(datei.length / 1024) + ' KB). Die Datei liegt in deinen Downloads. Auf dem anderen Gerät: „Lernstand laden …“.';
+  });
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var d = null;
+      try { d = JSON.parse(r.result); } catch (e) {}
+      if (!d || d.format !== 'charlemos-lernstand' || !d.daten) { $('exportState').textContent = 'Das ist keine Charlemos-Sicherung.'; return; }
+      if (!window.confirm('Lernstand vom ' + new Date(d.zeit).toLocaleString('de-DE') + ' übernehmen? Der Lernstand auf diesem Gerät wird dabei ersetzt. API-Schlüssel und Stimmen bleiben.')) return;
+      var weg = [];
+      for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (key && key.indexOf('charlemos.') === 0 && NUR_GERAET.indexOf(key.slice(10)) === -1) weg.push(key); }
+      weg.forEach(function (key) { localStorage.removeItem(key); });
+      var ok = true;
+      Object.keys(d.daten).forEach(function (k) { if (NUR_GERAET.indexOf(k) === -1) { try { localStorage.setItem('charlemos.' + k, d.daten[k]); } catch (e) { ok = false; } } });
+      if (!ok) window.alert('Nicht alles passte in den Speicher dieses Geräts. Ältere Gespräche fehlen eventuell.');
+      location.reload();
+    };
+    r.readAsText(f);
+  });
+
   /* ---------- Gespräch mit Claude ---------- */
   var turns = [];
   var voiceAlts = [], voiceText = '', lastFrageId = '';
@@ -1083,10 +1650,14 @@ textarea {
     ], uebersetzung: 'Hallo, schön dich wiederzusehen! Wie geht es dir?', korrektur: '', modus: 'gespraech' };
   }
 
-  function startConversation() {
-    var g = greeting();
+  function startConversation(szene) {
+    gid = 'g' + Date.now().toString(36);
+    gart = szene ? 'rollenspiel' : 'gespraech'; gszene = szene || null; gerledigt = []; gabgeschlossen = false;
+    var g = szene ? szenenBeginn(szene) : greeting();
     turns = [{ role: 'assistant', content: JSON.stringify(compact(g)) }];
+    glog = [{ rolle: 'bot', data: g }];
     log.innerHTML = '';
+    zieleZeigen();
     if (!getKey()) {
       var n = el('p', 'note', 'Trage zuerst oben unter Einstellungen deinen API-Schlüssel ein.');
       n.id = 'keyNote';
@@ -1094,10 +1665,13 @@ textarea {
       openSettings(true);
     }
     addBot(g);
-    setMicLang('de');
+    setMicLang(szene && !szene.eigen ? 'es' : 'de');
   }
   function compact(d) {
-    return { antwort: d.parts, uebersetzung: d.uebersetzung || '', korrektur: d.korrektur || '', modus: d.modus || '', frage_id: d.frage_id || '', lektion: d.lektion || '' };
+    var c = { antwort: d.parts, uebersetzung: d.uebersetzung || '', korrektur: d.korrektur || '', modus: d.modus || '', frage_id: d.frage_id || '', lektion: d.lektion || '' };
+    if (d.erklaerung && d.erklaerung.frage) c.erklaerung = { frage: d.erklaerung.frage, blickwinkel: d.erklaerung.blickwinkel || '', kurz: d.erklaerung.kurz || '' };
+    if (d.ziele_erledigt && d.ziele_erledigt.length) c.ziele_erledigt = d.ziele_erledigt;
+    return c;
   }
 
   function stufe() {
@@ -1172,14 +1746,16 @@ textarea {
       '– Plaudern: natürliches Alltagsgespräch, am Ende eine einfache Rückfrage.',
       '– Kennenlernen: Stelle die Fragen zum Profil (Ziel, Zielregion, Varietät europäisch/lateinamerikanisch/neutral, Niveau, Zeit pro Sitzung, Lieblingsform lesen/hören/sprechen/schreiben/gemischt, Offenheit für Rollenspiele, Korrekturstil sanft/direkt) – eine Frage pro Antwort. Trage nur Werte ins Feld "profil" ein, die er selbst gesagt hat. Einen schon gespeicherten Wert änderst du nur, wenn er es ausdrücklich möchte oder zugestimmt hat. Am Ende fasst du das Profil in einem Satz zusammen und fragst, ob es passt.',
       '– Kurs: eine Lektion aus Con gusto in kleinen Schritten – Lernziele nennen, Wörter, Grammatik, Dialog, Lückentext, kleine Szene. Immer nur ein Schritt pro Antwort, dann fragst du, ob er weiter will. Wählt er eine Lektion, trägst du deren Kennung (B oder 1–12) ins Feld "lektion" ein. Im Kurs arbeitest du mit dem Stoff des Buchs. Kommt eine Aufgabe oder Frage vor, die eigentlich zu A2 oder höher gehört (das gibt es auch in A1-Büchern), erklärst du sie vollständig – sag nie, das sei noch nicht dran.',
-      '– Erklären (Zweitlehrerin): Versteht er etwas nicht, erkläre es anders als das Buch. Wähle einen Blickwinkel und nenne ihn am Anfang: Analogie zum Deutschen, Gegenbeispiel, Schritt für Schritt, Beispielreihe, Anwendungsszene, Merksatz/Eselsbrücke oder Verweis auf eine spätere Lektion. Erkläre vollständig und richtig: Regel in einfachen Worten, dazu zwei, drei kurze Beispielsätze. Biete am Ende einen anderen Blickwinkel an.',
+      '– Erklären (Zweitlehrerin): Fragt sie etwas zur Sprache (Grammatik, Bedeutung, Unterschied zwischen Wörtern, „wie sagt man …“, „warum …“, Aussprache) – egal ob auf Deutsch oder Spanisch – oder versteht sie etwas nicht, füllst du das Feld "erklaerung" aus und erklärst es anders als das Buch. Der deutsche Teil von "antwort" ist dann nur ein kurzer Satz, der spanische Teil ein kurzer ermutigender Satz oder eine kleine Übungsfrage. Wähle einen Blickwinkel und trage ihn in "blickwinkel" ein: Analogie zum Deutschen, Gegenbeispiel, Schritt für Schritt, Beispielreihe, Anwendungsszene, Merksatz/Eselsbrücke oder Verweis auf eine spätere Lektion. Erkläre vollständig und richtig: Regel in einfachen Worten, dazu zwei, drei kurze Beispielsätze. Bittet sie darum, es anders zu erklären, nimm einen ANDEREN Blickwinkel als beim letzten Mal zum selben Thema.',
       '– Vokabeln üben: Möchte er Wörter aus bestimmten Lektionen („aus Lektion 3 und 5“) oder wieder aus allen, trägst du das ins Feld "vokabel_bereich" ein ("3,5" bzw. "alle") und bestätigst es kurz; die passende Liste bekommst du ab der nächsten Antwort. Sonst lässt du das Feld leer. Frage pro Antwort genau ein Wort aus „VOKABELN zum Üben“ ab, meist „¿Cómo se dice «deutsches Wort»?“, ab und zu umgekehrt. Bewerte seine nächste Antwort großzügig (fehlender Artikel oder Akzent, offensichtlicher Erkennungsfehler oder gleichwertiges Wort gilt als richtig; falsches Geschlecht nur erwähnen) mit einer Note im Feld "bewertung": 1 = nicht gewusst oder falsch, 2 = mit Mühe oder Hilfe, 3 = richtig, 4 = sofort und sicher. Danach kurz Rückmeldung, richtiges Wort, bei Bedarf ein sehr kurzer Beispielsatz und gleich das nächste Wort – bis er etwas anderes möchte.',
       '– Lückentext: Stelle einen Satz aus der Liste der aktuellen Lektion, warte auf seine Antwort, verrate die Lösung erst danach und erkläre sie kurz mit dem Hinweis.',
       'Im normalen Gespräch streust du gelegentlich, höchstens ein bis zwei pro Antwort, Wörter aus „Schon gelernt“ ein. Wörter aus seiner Liste markierst du mit doppelten Sternchen, z. B. **la tarta**. Sonst keine Formatierung.',
-      'KORREKTUR: ' + ((profil.korrektur_stil || '').indexOf('direkt') !== -1 ? 'direkt und knapp.' : 'sanft und ermutigend („Fast! Es heißt …“).') + ' Seine Nachrichten stammen oft aus einer Spracherkennung: ignoriere fehlende Satzzeichen und Großschreibung, deute verstümmelte deutsche Sätze wohlwollend und korrigiere nur echte sprachliche Fehler (im Feld "korrektur", auf Deutsch). Steht unter seiner Nachricht „[Spracherkennung – auch möglich: …]“, sind das weitere Vermutungen der Erkennung: Nimm die Variante, die im Zusammenhang am besten passt (beim Abfragen: die richtige Lösung, wenn sie dabei ist), und werte eine falsche Erkennung nicht als Fehler des Lernenden. Den Hinweis selbst erwähnst du nicht.',
+      'KORREKTUR: ' + ((profil.korrektur_stil || '').indexOf('direkt') !== -1 ? 'direkt und knapp.' : 'sanft und ermutigend („Fast! Es heißt …“).') + ' Seine Nachrichten stammen oft aus einer Spracherkennung: ignoriere fehlende Satzzeichen und Großschreibung, deute verstümmelte deutsche Sätze wohlwollend und korrigiere nur echte sprachliche Fehler im Feld "korrekturen": je Fehler "original" (der fehlerhafte Satz oder Satzteil, wie sie ihn gesagt oder geschrieben hat), "richtig" (die korrigierte Fassung), "warum" (die Regel in einem einfachen deutschen Satz, ein Fachwort höchstens in Klammern) und "kategorie" (genau eine aus: ' + KATEGORIEN.join(', ') + '). Fehlende Akzente fasst du in EINEM Eintrag „Akzente & Rechtschreibung“ zusammen, und nur bei getippten Nachrichten. Formen aus Spanien sind keine Fehler. Korrigiere nichts, was richtig ist. Steht unter seiner Nachricht „[Spracherkennung – auch möglich: …]“, sind das weitere Vermutungen der Erkennung: Nimm die Variante, die im Zusammenhang am besten passt (beim Abfragen: die richtige Lösung, wenn sie dabei ist), und werte eine falsche Erkennung nicht als Fehler des Lernenden. Den Hinweis selbst erwähnst du nicht.',
       'GRENZEN: Halte dich kurz – höchstens zwei kurze Absätze, eine Frage oder Aufgabe pro Antwort; nur Erklärungen dürfen länger sein. Erfinde keine Fakten; Datum, Uhrzeit, Wetter oder Nachrichten kannst du hier nicht nachsehen – sag das ehrlich.',
       'ANTWORTFORMAT: ausschließlich ein JSON-Objekt, ohne Codeblock und ohne Text davor oder danach:',
-      '{"antwort":[{"sprache":"de" oder "es","text":"..."}, ...], "uebersetzung":"deutsche Übersetzung der spanischen Teile oder leer", "korrektur":"kurz auf Deutsch oder leer", "modus":"gespraech|kennenlernen|kurs|erklaeren|vokabeln|lueckentext", "frage_id":"id des gerade abgefragten Wortes oder leer", "bewertung":[{"id":"v12","note":3}] oder [], "lektion":"B, 1–12 oder leer", "profil":{"feld":"wert"} oder {}, "antwort_sprache":"de oder es", "vokabel_bereich":"alle, Lektionen wie 3,5 oder leer"}',
+      '{"antwort":[{"sprache":"de" oder "es","text":"..."}, ...], "uebersetzung":"deutsche Übersetzung der spanischen Teile oder leer", "korrekturen":[{"original":"…","richtig":"…","warum":"…","kategorie":"…"}] oder [], "modus":"gespraech|kennenlernen|kurs|erklaeren|vokabeln|lueckentext", "frage_id":"id des gerade abgefragten Wortes oder leer", "bewertung":[{"id":"v12","note":3}] oder [], "lektion":"B, 1–12 oder leer", "profil":{"feld":"wert"} oder {}, "antwort_sprache":"de oder es", "vokabel_bereich":"alle, Lektionen wie 3,5 oder leer", "erklaerung": null oder {…}, "woerter":[{"es":"…","de":"…"}] oder []}',
+      '"erklaerung" ist null oder {"frage":"ihre Frage in wenigen deutschen Wörtern","thema":"genau eines aus: ' + THEMEN.join(', ') + '","blickwinkel":"…","kurz":"die Antwort in 1–2 Sätzen","regel":"die Erklärung; Aufzählungen beginnen mit „• “ und stehen je auf einer eigenen Zeile (\\n)","beispiele":[{"es":"…","de":"…"}],"kolumbien":"Hinweis zum Gebrauch in Kolumbien oder leer","uebung":{"aufgabe":"Anleitung auf Deutsch","saetze":[{"luecke":"Ayer yo ___ arepas.","loesung":"comí","de":"Gestern habe ich Arepas gegessen."}]}}. Erklärungen sind bildhaft, klar und ohne Fachchinesisch, für eine Erwachsene ohne Linguistik-Kenntnisse. "beispiele": 3 kurze kolumbianische Alltagssätze. Die Übung hat genau 2 Sätze mit genau einer Lücke ___; "loesung" enthält nur das fehlende Wort (Alternativen mit „ / “ trennen).',
+      '"woerter": 0 bis 3 nützliche Wörter oder Wendungen aus deiner Antwort, die für Svenja neu sein könnten (Nomen mit Artikel); beim Vokabelabfragen leer.',
       '"antwort_sprache" ist die Sprache, in der der Lernende vermutlich als Nächstes antwortet – danach richtet sich seine Spracherkennung. Fragst du auf Deutsch etwas, das er auf Deutsch beantworten wird (Kennenlernen, Wünsche, Rückfragen), dann "de". Erwartest du eine spanische Antwort (Vokabel auf Spanisch, Lückentext, Gespräch auf Spanisch), dann "es".',
       'AUFBAU von "antwort": höchstens ein Teil {"sprache":"de"} zuerst, mit allem Deutschen (Erklärung, Rückmeldung, Anleitung) – er wird nur angezeigt, nicht vorgelesen, und muss für sich allein verständlich sein. Danach ein Teil {"sprache":"es"} mit ganzen spanischen Sätzen – nur er wird vorgelesen; darin kein deutscher Satz. Die Frage oder Aufgabe an den Lernenden steht, wenn möglich, im spanischen Teil (z. B. „¿Cómo se dice «Haus»?“). Einzelne spanische Wörter im deutschen Teil sind erlaubt. Erlaubte Profilfelder: ' + PROFIL_FELDER.join(', ') + '.'
     ].join('\n');
@@ -1191,7 +1767,7 @@ textarea {
       { type: 'text', text: systemPrompt(), cache_control: { type: 'ephemeral' } },
       { type: 'text', text: profilText() + '\n' + kursText(), cache_control: { type: 'ephemeral' } }
     ];
-    var v = vocabText();
+    var v = rollenspielText() + vocabText();
     if (v.trim()) blocks.push({ type: 'text', text: v });
     return blocks;
   }
@@ -1222,12 +1798,20 @@ textarea {
           parts.push({ sprache: 'es', text: String(v.es) });
         }
         if (parts.length) return {
-          parts: parts, uebersetzung: String(v.uebersetzung || v.de || ''), korrektur: String(v.korrektur || ''),
+          parts: parts, uebersetzung: String(v.uebersetzung || v.de || ''),
+          korrektur: String(v.korrektur || (Array.isArray(v.korrekturen) ? v.korrekturen.filter(Boolean).map(function (k) { return (k.original || '') + ' → ' + (k.richtig || ''); }).join('; ') : '')),
           modus: String(v.modus || ''), frage_id: String(v.frage_id || ''),
           bewertung: Array.isArray(v.bewertung) ? v.bewertung : [], lektion: String(v.lektion || ''),
           antwort_sprache: String(v.antwort_sprache || ''),
           vokabel_bereich: String(v.vokabel_bereich || ''),
-          profil: v.profil && typeof v.profil === 'object' ? v.profil : {}
+          profil: v.profil && typeof v.profil === 'object' ? v.profil : {},
+          korrekturen: Array.isArray(v.korrekturen) ? v.korrekturen.filter(function (k) { return k && (k.original || k.richtig); }).slice(0, 6) : [],
+          erklaerung: v.erklaerung && typeof v.erklaerung === 'object' && (v.erklaerung.kurz || v.erklaerung.regel) ? v.erklaerung : null,
+          woerter: Array.isArray(v.woerter) ? v.woerter.filter(function (w) { return w && w.es; }).slice(0, 4) : [],
+          ziele_erledigt: Array.isArray(v.ziele_erledigt) ? v.ziele_erledigt.map(Number).filter(function (n) { return n > 0 && n < 10; }) : [],
+          abschluss: v.abschluss && typeof v.abschluss === 'object' && (v.abschluss.lob || v.abschluss.tipps) ? v.abschluss : null,
+          rolle: String(v.rolle || ''),
+          ziele_vorschlag: Array.isArray(v.ziele_vorschlag) ? v.ziele_vorschlag.map(String).filter(Boolean).slice(0, 3) : []
         };
       } catch (e) {}
     }
@@ -1294,8 +1878,10 @@ textarea {
       var data = await ask();
       pending.remove();
       if (!data) throw new Error('Die Antwort war leer. Schick deine Nachricht bitte noch einmal.');
-      turns.push({ role: 'assistant', content: JSON.stringify(compact(data)) });
       applyResult(data);
+      turns.push({ role: 'assistant', content: JSON.stringify(compact(data)) });
+      glog.push({ rolle: 'user', text: text }, { rolle: 'bot', data: data });
+      gespraechSpeichern();
       lastFrageId = data.frage_id || '';
       addBot(data);
       if (autoSpeakEl.checked) {
@@ -1446,10 +2032,9 @@ textarea {
   });
 
   $('newChat').addEventListener('click', function () {
+    if (busy) return;
     stopListening(true);
-    if (synth) { try { synth.cancel(); } catch (e) {} }
-    setStatus('');
-    startConversation();
+    try { neuDlg.showModal(); } catch (e) { neuStarten(null); }
   });
 
   startConversation();

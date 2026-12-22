@@ -13,6 +13,17 @@ Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
 - Antworten zweigeteilt: Deutsch (Erklärung, nur angezeigt) und Spanisch (wird vorgelesen);
   „Deutsch auch vorlesen“ lässt sich zuschalten. Sprachanteil richtet sich nach dem Niveau
 - Vokabeln gemischt aus allen Lektionen oder aus gewählten Lektionen – im Gespräch umstellbar
+- Erklärt jede Sprachfrage vollständig, auch A2-Stoff, der im A1-Buch vorkommt; das Niveau begrenzt
+  nur das eigene Spanisch von Charlemos
+- Lateinamerikanisch wie in Bogotá (ustedes, indefinido für Heutiges, kolumbianischer Wortschatz);
+  Formen aus Spanien gelten nicht als Fehler. Mikrofon es-CO → es-US → es-ES, Stimmen lateinamerikanisch zuerst
+- Reiter „Gelernt“: alle Erklärungen nach Themen mit Suche, Beispielen zum Anhören und kleiner
+  Lückenübung; Stolpersteine (Fehler nach Art, mit „Gezielt üben“); eigene Wörter; gespeicherte Gespräche
+  zum Weitermachen. Sieben Erklärungen aus früheren Claude-Chats sind mitgeliefert
+- Rollenspiele in Kolumbien (11 Szenen oder eine eigene) mit drei Zielen, die abgehakt werden
+- Wörter aus dem Gespräch mit „＋“ in die Vokabelwiederholung übernehmen
+- „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei, z. B. vom Handy aufs Tablet
+- Die gleichbleibenden Teile der Anweisung werden bei Anthropic zwischengespeichert (Prompt-Caching)
 
 ## Nutzung
 
@@ -29,3 +40,11 @@ Console-Organisation, zu der der Schlüssel gehört.
 
 Gehostet über GitHub Pages, keine Build-Schritte: `index.html`,
 `manifest.webmanifest` und die Icons.
+
+Gespeichert wird nur im Browser des Geräts (localStorage, Schlüssel `charlemos.*`): Einstellungen,
+API-Schlüssel, Lernerprofil, aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
+(`erklaerungen`), Fehler (`fehler`), Gespräche (`gespraeche`, `g.<id>`, höchstens 25).
+
+Diese App ist das einzige Charlemos. Das frühere claude.ai-Artefakt „Charlemos“ ist stillgelegt;
+seine Neuerungen (Lehrer-Erklärungen, Gelernt, Rollenspiele, Stolpersteine, kolumbianische Ausrichtung)
+sind am 22.12.2026 hierher übertragen worden.
