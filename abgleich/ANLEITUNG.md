@@ -16,7 +16,9 @@ Voraussetzung: DSM 7.2 oder neuer (Systemsteuerung → Info-Center).
 
 1. **Uhr stellen:** Systemsteuerung → Regionale Optionen → Zeit → mit NTP-Server synchronisieren.
    Der Abgleich funktioniert auch mit falscher Uhr, andere Dienste der Synology nicht unbedingt.
-2. **Node.js v22** im Paketzentrum installieren.
+2. **Node.js v22** im Paketzentrum installieren oder aktualisieren, mindestens Version 22.23.4-1011
+   (ältere haben eine [kritische Sicherheitslücke](https://www.synology.com/en-us/security/advisory/Synology_SA_26_15)),
+   und automatische Updates für das Paket einschalten.
 3. Einen gemeinsamen Ordner `charlemos` anlegen und dort `server.mjs`, `start.sh` und `zugang.txt` hineinlegen.
    Ordner nur für den eigenen Benutzer freigeben.
 4. Systemsteuerung → Aufgabenplaner → Erstellen → Ausgelöste Aufgabe → Benutzerdefiniertes Skript:
