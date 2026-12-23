@@ -47,7 +47,7 @@ Gehostet über GitHub Pages, keine Build-Schritte: `index.html`,
 `manifest.webmanifest` und die Icons.
 
 Gespeichert wird nur im Browser des Geräts (localStorage, Schlüssel `charlemos.*`): Einstellungen,
-API-Schlüssel, Lernerprofil, aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
+API-Schlüssel, Lernerprofil (auch Name und Vorkenntnisse, nie im Code), aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
 (`erklaerungen`), Fehler (`fehler`), Gespräche (`gespraeche`, `g.<id>`, höchstens 25).
 
 Diese App ist das einzige Charlemos. Das frühere claude.ai-Artefakt „Charlemos“ ist stillgelegt;
