@@ -23,6 +23,8 @@ Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
 - Rollenspiele in Kolumbien (11 Szenen oder eine eigene) mit drei Zielen, die abgehakt werden
 - Wörter aus dem Gespräch mit „＋“ in die Vokabelwiederholung übernehmen
 - „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei, z. B. vom Handy aufs Tablet
+- Festes Antwortformat über die API (Structured Outputs); abgebrochene Antworten zeigen eine Meldung statt Programmtext
+- Ein neu geladenes Kurspaket ersetzt die Buchvokabeln, selbst gemerkte Wörter bleiben
 - Die gleichbleibenden Teile der Anweisung werden bei Anthropic zwischengespeichert (Prompt-Caching)
 
 ## Nutzung
