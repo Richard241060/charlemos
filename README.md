@@ -48,7 +48,7 @@ Gehostet über GitHub Pages, keine Build-Schritte: `index.html`,
 `manifest.webmanifest` und die Icons.
 
 Gespeichert wird im Browser des Geräts und nur mit eingerichtetem Abgleich zusätzlich im eigenen Speicher (localStorage, Schlüssel `charlemos.*`): Einstellungen,
-API-Schlüssel, Lernerprofil, aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
+API-Schlüssel, Lernerprofil (auch Name und Vorkenntnisse, nie im Code), aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
 (`erklaerungen`), Fehler (`fehler`), Gespräche (`gespraeche`, `g.<id>`, höchstens 25), Änderungszeiten für den Abgleich (`meta`),
 Adresse und Code des Abgleichs (`abgleich`).
 
