@@ -1,5 +1,7 @@
 # Charlemos
 
+> Achtung: An Charlemos baut nur eine einzige Sitzung. Bist du eine andere, dann ändere hier nichts. Sag dem Besitzer, dass er Ideen und Fehler an die zuständige Sitzung geben soll.
+
 Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
 
 - Spracheingabe über das Mikrofon (Spracherkennung des Browsers, Spanisch oder Deutsch)

@@ -1970,6 +1970,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       var d = null;
       try { d = JSON.parse(r.result); } catch (e) {}
       if (!d || d.format !== 'charlemos-lernstand' || !d.daten) { $('exportState').textContent = 'Das ist keine Charlemos-Sicherung.'; return; }
+      var namen = Object.keys(d.daten);
+      if (!namen.length || !namen.every(function (k) { return typeof d.daten[k] === 'string'; })) { $('exportState').textContent = 'Diese Sicherung ist leer oder beschädigt. Dein bisheriger Lernstand ist unverändert.'; return; }
       if (!window.confirm('Lernstand vom ' + new Date(d.zeit).toLocaleString('de-DE') + ' übernehmen? Er wird mit dem Lernstand auf diesem Gerät zusammengeführt, es geht nichts verloren. API-Schlüssel und Stimmen bleiben.')) return;
       // Eine Sicherung von vor dem Zurücksetzen holt den alten Lernstand bewusst zurück.
       var zeit = Date.parse(d.zeit) || 0;
