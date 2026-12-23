@@ -1,9 +1,9 @@
 # Abgleich einrichten: Synology DS223j
 
-Der Speicher läuft als kleines Programm auf der Synology. Er bekommt nur verschlüsselte Daten.
-Am Router wird kein Port geöffnet. Am einfachsten geht die Einrichtung am PC.
+> **Noch nicht ausführen.** Erst nach der unabhängigen Durchsicht des Vorschlags und Richards Freigabe.
 
-Voraussetzung: DSM 7.2 oder neuer (Systemsteuerung → Info-Center).
+Der Speicher läuft als kleines Programm auf der Synology und ist nur im Heimnetz erreichbar: keine Portfreigabe,
+kein QuickConnect, kein Reverse-Proxy. Er bekommt nur verschlüsselte Daten. Am einfachsten geht die Einrichtung am PC.
 
 ## 1. Code erzeugen (am PC)
 
@@ -14,20 +14,22 @@ Voraussetzung: DSM 7.2 oder neuer (Systemsteuerung → Info-Center).
 
 ## 2. Synology vorbereiten
 
-1. **Uhr stellen:** Systemsteuerung → Regionale Optionen → Zeit → mit NTP-Server synchronisieren.
-   Der Abgleich funktioniert auch mit falscher Uhr, andere Dienste der Synology nicht unbedingt.
-2. **Node.js v22** im Paketzentrum installieren oder aktualisieren, mindestens Version 22.23.4-1011
-   (ältere haben eine [kritische Sicherheitslücke](https://www.synology.com/en-us/security/advisory/Synology_SA_26_15)),
-   und automatische Updates für das Paket einschalten.
-3. Einen gemeinsamen Ordner `charlemos` anlegen und dort `server.mjs`, `start.sh` und `zugang.txt` hineinlegen.
-   Ordner nur für den eigenen Benutzer freigeben.
-4. Systemsteuerung → Aufgabenplaner → Erstellen → Ausgelöste Aufgabe → Benutzerdefiniertes Skript:
-   - Name `Charlemos`, Ereignis **Hochfahren**, als Benutzer den eigenen Benutzer wählen (nicht `root`)
-   - Befehl: `sh /volume1/charlemos/start.sh` (liegt der Ordner auf einem anderen Volume, die Zahl anpassen)
-5. Die Aufgabe markieren und einmal **Ausführen**.
+1. **Node.js v22** im Paketzentrum: Ist es schon da (manche Synology-Pakete bringen es mit)? Das notieren, es ist für den
+   Rückweg wichtig. Sonst installieren. Nötig ist mindestens 22.23.4-1011
+   ([Synology-SA-26:15](https://www.synology.com/en-us/security/advisory/Synology_SA_26_15)).
+2. **Benutzer** `charlemos` anlegen: Gruppe nur `users`, keine Administratorrechte, zufälliges Kennwort, alle Anwendungen
+   auf „Verweigern“, auf alle anderen freigegebenen Ordner „Kein Zugriff“.
+3. **Freigegebenen Ordner** `charlemos` anlegen, Papierkorb aus. Lesen/Schreiben nur für `charlemos` und den Verwalter.
+   `server.mjs`, `start.sh` und `zugang.txt` hineinlegen. Der Ordner kommt nicht in die Auswahl von Hyper Backup.
+4. **Aufgabe:** Systemsteuerung → Aufgabenplaner → Erstellen → Ausgelöste Aufgabe → Benutzerdefiniertes Skript.
+   Name `Charlemos`, Ereignis **Hochfahren**, Benutzer **charlemos** (nicht `root`), Befehl
+   `sh /volume1/charlemos/start.sh` (bei einem anderen Volume die Zahl anpassen). Einmal **Ausführen**.
+5. **Firewall**, nur wenn sie schon eingeschaltet ist: zwei Regeln für TCP-Port 8377, oben „Zulassen“ aus
+   192.168.178.0/255.255.255.0, direkt darunter „Verweigern“ für alle. Ist die Firewall aus, sie hierfür nicht nebenbei
+   einschalten, denn das wirkt auf alle Dienste der Synology. Das Programm lehnt fremde Netze auch selbst ab.
 6. In der FRITZ!Box bei der Synology „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“ einschalten.
-7. Probe am PC: `http://<IP der Synology>:8377` öffnen. Es erscheint `{"dienst":"charlemos-abgleich","bereit":true}`.
-   Wenn nicht: Die Datei `protokoll.txt` im Ordner nennt den Grund.
+7. **Probe** am PC: `http://<IP der Synology>:8377` öffnen. Es erscheint `{"dienst":"charlemos-abgleich","bereit":true}`.
+   Wenn nicht, nennt `protokoll.txt` im Ordner den Grund.
 
 ## 3. Geräte verbinden (zuerst das Handy)
 
@@ -37,15 +39,18 @@ Voraussetzung: DSM 7.2 oder neuer (Systemsteuerung → Info-Center).
 
 Vor dem ersten Abgleich legt die App von selbst eine Sicherung in den Downloads ab.
 
-## 4. Unterwegs (nur bei Bedarf)
+## 4. Unterwegs
 
-Zu Hause gleicht die App im WLAN ab. Unterwegs merkt sie sich alles und holt den Abgleich nach.
-Soll er auch unterwegs sofort laufen, braucht jedes Gerät einen eigenen WireGuard-Zugang:
+Unterwegs merkt sich die App alles auf dem Gerät und holt den Abgleich nach, sobald sie im Heim-WLAN geöffnet wird.
 
-1. FRITZ!Box: Internet → Freigaben → VPN (WireGuard) → Verbindung hinzufügen → Einzelgerät.
-2. QR-Code mit der WireGuard-App auf dem Gerät scannen.
-3. In der WireGuard-App bei „Erlaubte IPs“ nur `<IP der Synology>/32` eintragen. Sonst läuft das ganze Internet
-   des Geräts über den Anschluss zu Hause.
+## 5. Wieder entfernen
+
+1. Auf Handy und Pad: Zahnrad → Automatischer Abgleich → **Abgleich beenden**. Der Lernstand bleibt auf den Geräten.
+2. Aufgabe `Charlemos` im Aufgabenplaner löschen und die Synology neu starten (beendet das Programm sicher).
+3. Freigegebenen Ordner `charlemos` löschen. Damit sind alle Daten und Tagesstände weg.
+4. Benutzer `charlemos` und die beiden Firewall-Regeln löschen.
+5. Node.js v22 nur deinstallieren, wenn es vorher nicht da war und das Paketzentrum keine Abhängigkeit meldet.
+6. In der FRITZ!Box die feste Adresse zurücknehmen, wenn sie sonst niemand braucht.
 
 ## Gut zu wissen
 

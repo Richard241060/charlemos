@@ -1,4 +1,4 @@
-// Charlemos-Abgleich: kleiner Speicher für die Synology (oder jeden anderen Rechner mit Node.js ab Version 20).
+// Charlemos-Abgleich: kleiner Speicher für die Synology (oder jeden anderen Rechner mit Node.js ab 22.23.4).
 // Einrichtung: ANLEITUNG.md. Der Zugangswert steht in zugang.txt neben dieser Datei, die Daten liegen im Ordner daten.
 // Er bekommt nur verschlüsselte Teile, prüft die Unterschrift jeder Anfrage und nimmt Änderungen nur an,
 // wenn das Gerät vorher den neuesten Stand geholt hat. Keine weiteren Pakete nötig.
@@ -14,12 +14,18 @@ const ZUGANG = (process.env.ZUGANG || (fs.existsSync(ZUGANGSDATEI) ? fs.readFile
 const ORDNER = process.env.ORDNER || path.join(HIER, 'daten');
 const PORT = Number(process.env.PORT || 8377);
 const HERKUNFT = (process.env.HERKUNFT || 'https://richard241060.github.io').split(',').map((s) => s.trim());
-const MAX_ANFRAGE = 20 * 1024 * 1024;
+const NETZ = (process.env.NETZ || '192.168.178.').split(',').map((s) => s.trim());   // nur Geräte aus dem Heimnetz
+const MAX_ANFRAGE = 5 * 1024 * 1024;
 const MAX_TEILE = 200;
 const SICHERUNGEN = 30;               // so viele Tagesstände bleiben erhalten
 const ZEITFENSTER = 10 * 60 * 1000;   // so weit dürfen die Uhren auseinanderliegen
 const NAME = /^[A-Za-z0-9.]{1,60}$/;
 
+const [haupt, neben, stelle] = process.versions.node.split('.').map(Number);
+if (haupt < 22 || (haupt === 22 && (neben < 23 || (neben === 23 && stelle < 4)))) {
+  console.error('Node.js ' + process.versions.node + ' ist zu alt. Nötig ist mindestens 22.23.4 (Sicherheitslücke Synology-SA-26:15).');
+  process.exit(3);
+}
 if (!/^[0-9a-f]{64}$/.test(ZUGANG)) {
   console.error('Der Zugangswert in zugang.txt fehlt oder ist unvollständig (64 Zeichen). Charlemos zeigt ihn unter Einstellungen bei „Neuen Code erzeugen“.');
   process.exit(3);
@@ -46,6 +52,11 @@ function schreiben(neu) {
   fs.renameSync(tmp, DATEI);
 }
 
+// Vor dem Lesen des Inhalts: Kommt die Anfrage aus dem Heimnetz und trägt sie überhaupt eine Unterschrift?
+function ausHeimnetz(req) {
+  const ip = req.socket.remoteAddress || '';
+  return ip === '127.0.0.1' || NETZ.some((n) => ip.startsWith(n));
+}
 function unterschriftOk(req, koerper) {
   const zeit = String(req.headers['x-zeit'] || '');
   const sig = String(req.headers['x-signatur'] || '');
@@ -92,6 +103,7 @@ function aendern(koerper) {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (!ausHeimnetz(req)) { req.socket.destroy(); return; }
   const kopf = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin' };
   const von = req.headers.origin;
   if (von && HERKUNFT.includes(von)) {
@@ -106,6 +118,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/' && req.method === 'GET') return antwort(200, { dienst: 'charlemos-abgleich', bereit: true });
     if (url.pathname !== '/stand') return antwort(404, { fehler: 'unbekannt' });
+    if (!req.headers['x-signatur']) return antwort(401, { fehler: 'Zugang', zeit: Date.now() });
     const koerper = await lesen(req);
     if (!unterschriftOk(req, koerper)) return antwort(401, { fehler: 'Zugang', zeit: Date.now() });
     if (req.method === 'GET') return antwort(...holen(url));
@@ -117,5 +130,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? 'Port ' + PORT + ' ist belegt. Läuft der Speicher schon?' : e.message); process.exit(3); });
-server.listen(PORT, () => console.log('Charlemos-Abgleich bereit auf Port ' + PORT + ', Stand ' + stand.version));
+server.maxConnections = 20;
+server.requestTimeout = 30000;
+// Nur IPv4: Über IPv6 hätte die Synology sonst womöglich eine Adresse, die auch außerhalb des Heimnetzes gilt.
+server.listen(PORT, '0.0.0.0', () => console.log('Charlemos-Abgleich bereit auf Port ' + PORT + ', Stand ' + stand.version));
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => process.exit(0)));
