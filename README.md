@@ -1,5 +1,7 @@
 # Charlemos
 
+> Achtung: An Charlemos baut nur eine einzige Sitzung. Bist du eine andere, dann ändere hier nichts. Sag dem Besitzer, dass er Ideen und Fehler an die zuständige Sitzung geben soll.
+
 Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
 
 - Spracheingabe über das Mikrofon (Spracherkennung des Browsers, Spanisch oder Deutsch)
@@ -22,7 +24,8 @@ Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
   zum Weitermachen. Sieben Erklärungen aus früheren Claude-Chats sind mitgeliefert
 - Rollenspiele in Kolumbien (11 Szenen oder eine eigene) mit drei Zielen, die abgehakt werden
 - Wörter aus dem Gespräch mit „＋“ in die Vokabelwiederholung übernehmen
-- „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei, z. B. vom Handy aufs Tablet
+- „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei, z. B. vom Handy aufs Tablet.
+  Passt eine Sicherung nicht in den Speicher, bleibt der bisherige Lernstand unverändert
 - Festes Antwortformat über die API (Structured Outputs); abgebrochene Antworten zeigen eine Meldung statt Programmtext
 - Ein neu geladenes Kurspaket ersetzt die Buchvokabeln, selbst gemerkte Wörter bleiben
 - Die gleichbleibenden Teile der Anweisung werden bei Anthropic zwischengespeichert (Prompt-Caching)

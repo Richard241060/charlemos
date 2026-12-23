@@ -1626,6 +1626,23 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     $('exportState').textContent = 'Gesichert (' + Math.round(datei.length / 1024) + ' KB). Die Datei liegt in deinen Downloads. Auf dem anderen Gerät: „Lernstand laden …“.';
   });
+  // Ganz oder gar nicht: Passt die Sicherung nicht vollständig in den Speicher, kommt der bisherige Stand zurück.
+  function lernstandErsetzen(neu) {
+    function vorhandene() {
+      var o = {};
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf('charlemos.') === 0 && NUR_GERAET.indexOf(key.slice(10)) === -1) o[key.slice(10)] = localStorage.getItem(key);
+      }
+      return o;
+    }
+    function schreiben(daten) {
+      Object.keys(vorhandene()).forEach(store.del);
+      Object.keys(daten).forEach(function (k) { if (NUR_GERAET.indexOf(k) === -1) localStorage.setItem('charlemos.' + k, daten[k]); });
+    }
+    var alt = vorhandene();
+    try { schreiben(neu); return true; } catch (e) { schreiben(alt); return false; }
+  }
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', function () {
     var f = this.files && this.files[0];
@@ -1636,13 +1653,13 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       var d = null;
       try { d = JSON.parse(r.result); } catch (e) {}
       if (!d || d.format !== 'charlemos-lernstand' || !d.daten) { $('exportState').textContent = 'Das ist keine Charlemos-Sicherung.'; return; }
+      var namen = Object.keys(d.daten);
+      if (!namen.length || !namen.every(function (k) { return typeof d.daten[k] === 'string'; })) { $('exportState').textContent = 'Diese Sicherung ist leer oder beschädigt. Dein bisheriger Lernstand ist unverändert.'; return; }
       if (!window.confirm('Lernstand vom ' + new Date(d.zeit).toLocaleString('de-DE') + ' übernehmen? Der Lernstand auf diesem Gerät wird dabei ersetzt. API-Schlüssel und Stimmen bleiben.')) return;
-      var weg = [];
-      for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (key && key.indexOf('charlemos.') === 0 && NUR_GERAET.indexOf(key.slice(10)) === -1) weg.push(key); }
-      weg.forEach(function (key) { localStorage.removeItem(key); });
-      var ok = true;
-      Object.keys(d.daten).forEach(function (k) { if (NUR_GERAET.indexOf(k) === -1) { try { localStorage.setItem('charlemos.' + k, d.daten[k]); } catch (e) { ok = false; } } });
-      if (!ok) window.alert('Nicht alles passte in den Speicher dieses Geräts. Ältere Gespräche fehlen eventuell.');
+      if (!lernstandErsetzen(d.daten)) {
+        $('exportState').textContent = 'Diese Sicherung passt nicht in den Speicher dieses Geräts. Dein bisheriger Lernstand ist unverändert.';
+        return;
+      }
       location.reload();
     };
     r.readAsText(f);
