@@ -120,6 +120,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
 .keyrow { display: flex; gap: 8px; }
+#abEinrichten { display: grid; gap: 10px; }
 .keyrow input { flex: 1; }
 .btn {
   border: 1px solid var(--accent);
@@ -313,7 +314,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     </label>
     <p class="hint" id="keyState"></p>
     <div class="field">
-      <span>Kurspaket oder Vokabelliste (bleibt nur auf diesem Gerät)</span>
+      <span>Kurspaket oder Vokabelliste</span>
       <div class="row">
         <input id="vocabFile" type="file" hidden>
         <button class="btn ghost" id="loadVocab" type="button">Datei laden …</button>
@@ -331,7 +332,28 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       <p class="hint" id="exportState">Die Sicherung enthält Profil, Lektion, Vokabeln, Erklärungen und Gespräche – nicht den API-Schlüssel.</p>
     </div>
     <div class="field">
-      <span>Lernerprofil (auf diesem Gerät gespeichert)</span>
+      <span>Automatischer Abgleich zwischen Handy und Pad</span>
+      <p class="hint" id="abState" aria-live="polite"></p>
+      <div id="abEinrichten">
+        <label class="field" for="abAdresse"><span>Adresse der Synology</span>
+          <input id="abAdresse" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.178.20:8377"></label>
+        <label class="field" for="abCode"><span>Abgleich-Code (auf allen Geräten derselbe)</span>
+          <input id="abCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+        <label class="field" for="abZugang" id="abZugangFeld" hidden><span>Zugangswert für zugang.txt auf der Synology</span>
+          <input id="abZugang" type="text" readonly></label>
+        <div class="row">
+          <button class="btn" id="abVerbinden" type="button">Verbinden</button>
+          <button class="btn ghost" id="abNeu" type="button">Neuen Code erzeugen</button>
+        </div>
+      </div>
+      <div class="row" id="abAktiv" hidden>
+        <button class="btn ghost" id="abJetzt" type="button">Jetzt abgleichen</button>
+        <button class="btn ghost" id="abZeigeCode" type="button">Code anzeigen</button>
+        <button class="btn ghost" id="abTrennen" type="button">Abgleich beenden</button>
+      </div>
+    </div>
+    <div class="field">
+      <span>Lernerprofil</span>
       <label class="field" for="pName"><span>Dein Vorname</span><input id="pName" type="text" maxlength="40" autocomplete="given-name"></label>
       <label class="field" for="pVor"><span>Was du schon kannst</span><textarea id="pVor" rows="3" maxlength="200" placeholder="z. B. welches Lehrbuch du kennst und wo du gerade stehst"></textarea></label>
       <div class="row"><button class="btn" id="saveProfil" type="button">Angaben speichern</button></div>
@@ -464,12 +486,34 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   var ICON_DE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M9 6c0 5-2 8-5 10M6 11c1 2 3 4 6 5M13 20l4-10 4 10M14.5 17h5"/></svg>';
 
 
-  /* ---------- Gespeicherte Einstellungen (nur auf diesem Gerät) ---------- */
+  /* ---------- Gespeicherte Einstellungen und Lernstand ---------- */
+  var NUR_GERAET = ['apiKey', 'voice', 'voiceDe', 'micEs', 'abgleich'];   // wird weder gesichert noch abgeglichen
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem('charlemos.' + k); return v === null ? d : v; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('charlemos.' + k, v); } catch (e) {} },
+    set: function (k, v) { var alt = this.get(k, null); try { localStorage.setItem('charlemos.' + k, v); geaendert(k, alt, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem('charlemos.' + k); } catch (e) {} }
   };
+
+  // Merkt sich für den Abgleich, wann welche Angabe geändert wurde (Schlüssel „meta“).
+  function metaSetzen(aendern) {
+    var m = readJSON('meta', {});
+    ['t', 'da', 'weg'].forEach(function (k) { if (!m[k]) m[k] = {}; });
+    aendern(m, Date.now());
+    writeJSON('meta', m);
+  }
+  function geaendert(k, alt, neu) {
+    if (NUR_GERAET.indexOf(k) !== -1 || alt === neu) return;
+    if (k === 'level') metaSetzen(function (m, jetzt) { m.t.level = jetzt; });
+    if (k === 'profil' || k === 'kursstand') {
+      var a = {}, n = {};
+      try { a = JSON.parse(alt) || {}; } catch (e) {}
+      try { n = JSON.parse(neu) || {}; } catch (e) {}
+      metaSetzen(function (m, jetzt) {
+        Object.keys(n).forEach(function (f) { if (JSON.stringify(n[f]) !== JSON.stringify(a[f])) m.t[(k === 'profil' ? 'p.' : 'k.') + f] = jetzt; });
+      });
+    }
+    abGeaendert();
+  }
 
   function restoreSettings() {
     levelEl.value = store.get('level', levelEl.value);
@@ -837,7 +881,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
 
   /* ---------- Vokabeln: Liste und Lernstand (nur auf diesem Gerät) ---------- */
   var vocab = [];          // {i, k, es, de, h, t, l}
-  var vocabById = {};
+  var vocabById = {}, vocabIds = {}, vocabIdNeu = 0;
 
   var ART_ES = { 'm': 'el', 'f': 'la', 'm.pl': 'los', 'f.pl': 'las', 'pl': 'los' };
   var ART_DE = { 'm': 'der', 'f': 'die', 'n': 'das', 'pl': 'die', 'm.pl': 'die', 'f.pl': 'die', 'n.pl': 'die' };
@@ -951,12 +995,18 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
 
   function indexVocab() {
     vocabById = {};
-    vocab.forEach(function (v, i) { v.i = i; vocabById['v' + i] = v; });
+    // Kennungen bleiben für die ganze Sitzung gleich, auch wenn der Abgleich Wörter ergänzt: Claude bewertet über sie.
+    var nr = {};
+    vocab.forEach(function (v) {
+      var id = v.k + '|' + v.l + '|' + v.de; nr[id] = (nr[id] || 0) + 1; id += '|' + nr[id];
+      if (vocabIds[id] == null) vocabIds[id] = vocabIdNeu++;
+      v.i = vocabIds[id]; vocabById['v' + v.i] = v;
+    });
   }
 
   /* ---------- Gespeicherter Zustand (nur auf diesem Gerät) ---------- */
   function readJSON(key, d) { try { var v = JSON.parse(store.get(key, '')); return v == null ? d : v; } catch (e) { return d; } }
-  function writeJSON(key, v) { try { localStorage.setItem('charlemos.' + key, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function writeJSON(key, v) { var alt = store.get(key, null), neu = JSON.stringify(v); try { localStorage.setItem('charlemos.' + key, neu); } catch (e) { return false; } geaendert(key, alt, neu); return true; }
 
   var kurs = null;                          // Kurspaket (Con gusto A1)
   var profil = readJSON('profil', {});      // Lernerprofil aus dem Kennenlernen
@@ -1005,9 +1055,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   window.CharlemosFSRS = FSRS;  // für Tests
 
   var DAY = 864e5;
-  function rateCard(k, g, now) {
-    now = now || Date.now();
-    var c = cards[k];
+  // Eine Bewertung auf eine Karte anwenden (c = null: neue Karte).
+  function karteBewerten(c, g, now) {
     if (!c) {
       var ini = FSRS.initiale(g);
       c = { s: ini.stabilitaet, d: ini.schwierigkeit, n: 1, f: g === 1 ? 1 : 0 };
@@ -1016,10 +1065,290 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       c.s = res.stabilitaet; c.d = res.schwierigkeit; c.n++; if (g === 1) c.f++;
     }
     c.t = now; c.due = now + FSRS.termin(c.s) * DAY;
+    return c;
+  }
+  function rateCard(k, g, now) {
+    now = now || Date.now();
+    var c = cards[k];
+    // Für den Abgleich: b = Stand vor Beginn des Verlaufs, v = jede Bewertung seither als [Zeit, Note].
+    if (c && !c.v) { c.b = [c.s, c.d, c.n, c.f, c.t]; c.v = []; }
+    c = karteBewerten(c, g, now);
+    if (!c.v) c.v = [];
+    c.v.push([now, g]);
     cards[k] = c;
     return c;
   }
   function fachOf(v) { var c = cards[v.k]; return c ? FSRS.fach(c.s) : 0; }
+
+  /* ==== ABGLEICH-KERN: Lernstände zweier Geräte zusammenführen und verschlüsseln. Ohne Zugriff auf Seite oder Speicher; Tests: abgleich/test.mjs ==== */
+  var Abgleich = (function () {
+    var EIGEN = 'Gespräch', MAX_GESPRAECHE = 25, MAX_ERKL = 400, MAX_FEHLER = 300;
+    var FORMAT = 1;
+
+    // JSON mit sortierten Schlüsseln: gleicher Inhalt ergibt immer denselben Text.
+    function kanon(x) {
+      if (Array.isArray(x)) return '[' + x.map(function (y) { return kanon(y === undefined ? null : y); }).join(',') + ']';
+      if (x && typeof x === 'object') return '{' + Object.keys(x).filter(function (k) { return x[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ':' + kanon(x[k]); }).join(',') + '}';
+      return JSON.stringify(x);
+    }
+    function pruefsumme(s) {
+      var a = 0xdeadbeef, b = 0x41c6ce57;
+      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+      b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+      return (b >>> 0).toString(36) + (a >>> 0).toString(36);
+    }
+    function hat(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+    function arr(x) { return Array.isArray(x) ? x : []; }
+    function groesser(a, b) { return kanon(a) >= kanon(b) ? a : b; }
+    // Zurücksetzen gilt, bis eine ältere Sicherung bewusst wieder geladen wird.
+    function schnitt(n) { return (n.null || 0) > (n.auf || 0) ? n.null : 0; }
+
+    /* Eine Karte neu berechnen: Grundstand (aus der Zeit vor dem Abgleich) und danach jede Bewertung der Reihe nach. */
+    function karteRechnen(k) {
+      var b = k[0], c = b ? { s: b[0], d: b[1], n: b[2], f: b[3], t: b[4], due: b[4] + FSRS.termin(b[0]) * 864e5 } : null;
+      k[1].forEach(function (e) { c = karteBewerten(c, e[1], e[0]); });
+      if (c) { if (b) c.b = b; c.v = k[1]; }
+      return c;
+    }
+    function karteLesen(c) {
+      if (Array.isArray(c.v)) return [c.b || null, c.v];
+      return [[c.s, c.d, c.n, c.f, c.t], []];
+    }
+    function karteMischen(x, y, ab) {
+      var b = [x && x[0], y && y[0]].filter(function (g) { return g && g[4] > ab; })
+        .sort(function (p, q) { return q[4] - p[4] || q[2] - p[2] || (kanon(p) < kanon(q) ? 1 : -1); })[0] || null;
+      var da = {}, v = [], grenze = Math.max(ab, b ? b[4] : 0);
+      (x ? x[1] : []).concat(y ? y[1] : []).forEach(function (e) {
+        var id = e[0] + '|' + e[1];
+        if (e[0] > grenze && !da[id]) { da[id] = 1; v.push([e[0], e[1]]); }
+      });
+      v.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+      return b || v.length ? [b, v] : null;
+    }
+
+    /* Gerätespeicher → Stand in Teilen. lies(schluessel) liefert den gespeicherten Text oder null. */
+    function ausSpeicher(lies) {
+      function json(k, d) { try { var x = JSON.parse(lies(k)); return x == null ? d : x; } catch (e) { return d; } }
+      var m = obj(json('meta', {})), t = obj(m.t), z = {};
+      var felder = {};
+      function feld(name, wert) { if (wert !== undefined && wert !== null && (wert !== '' || t[name])) felder[name] = [wert, t[name] || 0]; }
+      var p = obj(json('profil', {})), ks = obj(json('kursstand', {}));
+      Object.keys(p).forEach(function (f) { feld('p.' + f, p[f]); });
+      Object.keys(ks).forEach(function (f) { feld('k.' + f, ks[f]); });
+      feld('level', lies('level'));
+      z.einst = { f: felder, null: m.nullP || 0, auf: m.aufP || 0 };
+      var liste = [], w = {}, da = obj(m.da), nr = 0;
+      arr(json('vocab', [])).forEach(function (r) {
+        if (!Array.isArray(r) || !r[0]) return;
+        if (r[4] !== EIGEN) { liste.push(r); return; }
+        var k = String(r[0]).toLowerCase();
+        w[k] = [r, da[k] || ++nr];
+      });
+      z.liste = { t: m.liste || 0, r: liste };
+      z.eigene = { w: w, weg: obj(m.weg) };
+      var cards = obj(json('fsrs', {})), karten = {};
+      Object.keys(cards).forEach(function (k) { if (cards[k]) karten[k] = karteLesen(cards[k]); });
+      z.karten = { k: karten, null: m.nullK || 0, auf: m.aufK || 0 };
+      z.kurs = { t: m.kurs || 0, k: json('kurs', null) };
+      z.erkl = arr(json('erklaerungen', [])).filter(function (e) { return e && e.id; });
+      z.fehler = arr(json('fehler', [])).filter(Boolean);
+      z.g = {};
+      z.gespraeche = arr(json('gespraeche', [])).filter(function (x) {
+        if (!x || !x.id) return false;
+        var g = json('g.' + x.id, null);
+        if (!g) return false;
+        z.g[x.id] = g;
+        return true;
+      });
+      return z;
+    }
+
+    /* Stand in Teilen → Gerätespeicher (Texte je Schlüssel, ohne die Gespräche selbst). */
+    function inSpeicher(z) {
+      var p = {}, ks = {}, m = { t: {}, da: {}, weg: z.eigene.weg, liste: z.liste.t, kurs: z.kurs.t,
+        nullP: z.einst.null, aufP: z.einst.auf, nullK: z.karten.null, aufK: z.karten.auf }, out = {};
+      Object.keys(z.einst.f).forEach(function (n) {
+        var x = z.einst.f[n];
+        if (x[1]) m.t[n] = x[1];
+        if (n === 'level') out.level = String(x[0]);
+        else if (n.slice(0, 2) === 'p.') p[n.slice(2)] = x[0];
+        else if (n.slice(0, 2) === 'k.') ks[n.slice(2)] = x[0];
+      });
+      var inListe = {};
+      z.liste.r.forEach(function (r) { inListe[String(r[0]).toLowerCase()] = 1; });
+      var w = z.eigene.w;
+      var eigene = Object.keys(w).filter(function (k) { return !inListe[k]; })
+        .sort(function (a, b) { return w[a][1] - w[b][1] || (a < b ? -1 : 1); })
+        .map(function (k) { m.da[k] = w[k][1]; return w[k][0]; });
+      var cards = {};
+      Object.keys(z.karten.k).forEach(function (k) { cards[k] = karteRechnen(z.karten.k[k]); });
+      out.profil = JSON.stringify(p); out.kursstand = JSON.stringify(ks);
+      out.vocab = JSON.stringify(z.liste.r.concat(eigene)); out.fsrs = JSON.stringify(cards);
+      if (z.kurs.k) out.kurs = JSON.stringify(z.kurs.k);
+      out.erklaerungen = JSON.stringify(z.erkl); out.fehler = JSON.stringify(z.fehler);
+      out.meta = JSON.stringify(m);
+      return out;
+    }
+
+    function felderMischen(a, b) {
+      var r = { f: {}, null: Math.max(a.null || 0, b.null || 0), auf: Math.max(a.auf || 0, b.auf || 0) }, ab = schnitt(r);
+      Object.keys(a.f).concat(Object.keys(b.f)).forEach(function (n) {
+        var x = a.f[n], y = b.f[n], s = !x ? y : !y ? x : x[1] !== y[1] ? (x[1] > y[1] ? x : y) : groesser(x, y);
+        if (n.slice(0, 2) === 'p.' && ab && s[1] <= ab) return;
+        r.f[n] = s;
+      });
+      return r;
+    }
+    // Ganze Pakete (Kurs, Buchvokabeln): Das zuletzt geladene gilt. Ohne Zeitangabe das umfangreichere, ein leeres nie.
+    function paketMischen(a, b, inhalt) {
+      function n(x) { return x[inhalt] ? kanon(x[inhalt]).length : 0; }
+      if (a.t !== b.t) return a.t > b.t ? a : b;
+      if (n(a) !== n(b)) return n(a) > n(b) ? a : b;
+      return groesser(a, b);
+    }
+    function eigeneMischen(a, b) {
+      var r = { w: {}, weg: {} };
+      [a, b].forEach(function (x) { Object.keys(x.weg).forEach(function (k) { r.weg[k] = Math.max(r.weg[k] || 0, x.weg[k]); }); });
+      [a, b].forEach(function (x) {
+        Object.keys(x.w).forEach(function (k) {
+          var n = x.w[k], v = r.w[k];
+          if (n[1] <= (r.weg[k] || 0)) return;
+          r.w[k] = !v ? n : v[1] !== n[1] ? (v[1] > n[1] ? v : n) : groesser(v, n);
+        });
+      });
+      return r;
+    }
+    function kartenMischen(a, b, weg) {
+      var r = { k: {}, null: Math.max(a.null || 0, b.null || 0), auf: Math.max(a.auf || 0, b.auf || 0) }, ab = schnitt(r);
+      Object.keys(a.k).concat(Object.keys(b.k)).forEach(function (k) {
+        if (hat(r.k, k)) return;
+        var c = karteMischen(hat(a.k, k) ? a.k[k] : null, hat(b.k, k) ? b.k[k] : null, Math.max(ab, weg[k] || 0));
+        if (c) r.k[k] = c;
+      });
+      return r;
+    }
+    function listeMischen(a, b, id, max) {
+      var m = new Map();
+      a.concat(b).forEach(function (e) { var k = id(e); m.set(k, m.has(k) ? groesser(m.get(k), e) : e); });
+      return Array.from(m.entries()).sort(function (x, y) { return (y[1].zeit || 0) - (x[1].zeit || 0) || (x[0] < y[0] ? 1 : -1); })
+        .slice(0, max).map(function (x) { return x[1]; });
+    }
+    function anfangVon(kurz, lang) {
+      var a = arr(kurz.log), b = arr(lang.log);
+      return a.length <= b.length && a.every(function (x, i) { return kanon(x) === kanon(b[i]); });
+    }
+    /* Gespräche: gleich = beim letzten Abgleich gültige Zeitstempel. Auf beiden Geräten fortgesetzt → beide Fassungen behalten. */
+    function gespraecheMischen(a, ag, b, bg, gleich) {
+      var metas = {}, g = {};
+      a.forEach(function (x) { metas[x.id] = x; if (ag[x.id]) g[x.id] = ag[x.id]; });
+      b.forEach(function (y) {
+        var x = metas[y.id], X = g[y.id], Y = bg[y.id];
+        if (!x) { metas[y.id] = y; if (Y) g[y.id] = Y; return; }
+        if (x.zeit === y.zeit || gleich[y.id] === y.zeit) return;
+        function nimmY() { metas[y.id] = y; if (Y) g[y.id] = Y; }
+        if (gleich[y.id] === x.zeit) return nimmY();
+        if (!X || !Y) { if (y.zeit > x.zeit) nimmY(); return; }
+        if (anfangVon(X, Y)) return nimmY();
+        if (anfangVon(Y, X)) return;
+        var alt = x, altG = X;
+        if (y.zeit > x.zeit) nimmY(); else { alt = y; altG = Y; }
+        var n = (parseInt(alt.id.slice(1), 36) || alt.zeit) + 1 + alt.zeit % 1000;
+        while (metas['g' + n.toString(36)]) n++;
+        var id = 'g' + n.toString(36);
+        metas[id] = Object.assign({}, alt, { id: id, titel: (alt.titel || 'Gespräch') + ' (2. Fassung)' });
+        g[id] = altG;
+      });
+      var liste = Object.keys(metas).map(function (id) { return metas[id]; })
+        .sort(function (x, y) { return y.zeit - x.zeit || (x.id < y.id ? 1 : -1); }).slice(0, MAX_GESPRAECHE);
+      var da = {};
+      liste.forEach(function (x) { if (g[x.id]) da[x.id] = g[x.id]; });
+      return { gespraeche: liste, g: da };
+    }
+
+    /* a: vollständiger Stand dieses Geräts, b: fremder Stand; bei b dürfen unveränderte Teile fehlen. */
+    function mischen(a, b, gleich) {
+      var r = {};
+      r.einst = felderMischen(a.einst, b.einst || { f: {} });
+      r.liste = b.liste ? paketMischen(a.liste, b.liste, 'r') : a.liste;
+      r.kurs = b.kurs ? paketMischen(a.kurs, b.kurs, 'k') : a.kurs;
+      r.eigene = eigeneMischen(a.eigene, b.eigene || { w: {}, weg: {} });
+      r.karten = kartenMischen(a.karten, b.karten || { k: {} }, r.eigene.weg);
+      r.erkl = listeMischen(a.erkl, b.erkl || [], function (e) { return e.id; }, MAX_ERKL);
+      r.fehler = listeMischen(a.fehler, b.fehler || [], function (e) { return kanon([e.zeit, e.kategorie, e.original, e.richtig]); }, MAX_FEHLER);
+      var x = gespraecheMischen(a.gespraeche, a.g, b.gespraeche || [], b.g || {}, gleich || {});
+      r.gespraeche = x.gespraeche; r.g = x.g;
+      return r;
+    }
+    var TEILE = ['einst', 'liste', 'eigene', 'karten', 'kurs', 'erkl', 'fehler', 'gespraeche'];
+    function zerlegen(z) {
+      var r = {};
+      TEILE.forEach(function (n) { r[n] = z[n]; });
+      Object.keys(z.g).forEach(function (id) { r['g.' + id] = z.g[id]; });
+      return r;
+    }
+    function verbinden(teile) {
+      var z = { g: {} };
+      Object.keys(teile).forEach(function (n) {
+        if (n.slice(0, 2) === 'g.') z.g[n.slice(2)] = teile[n];
+        else if (TEILE.indexOf(n) !== -1) z[n] = teile[n];
+      });
+      return z;
+    }
+
+    /* ---- Abgleich-Code und Verschlüsselung ---- */
+    var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    function codeNeu() {
+      var b = crypto.getRandomValues(new Uint8Array(28)), s = '';
+      b.forEach(function (x) { s += ALPHABET[x & 31]; });
+      return s.match(/.{4}/g).join('-');
+    }
+    function codeLesen(s) {
+      s = String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+      return /^[0-9A-HJKMNP-TV-Z]{28}$/.test(s) ? s : '';
+    }
+    function hex(b) { return Array.from(new Uint8Array(b)).map(function (x) { return (x + 256).toString(16).slice(1); }).join(''); }
+    async function schluessel(code) {
+      var enc = new TextEncoder();
+      var roh = await crypto.subtle.importKey('raw', enc.encode(codeLesen(code)), 'HKDF', false, ['deriveBits']);
+      function ableiten(zweck) {
+        return crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('charlemos-abgleich-1'), info: enc.encode(zweck) }, roh, 256);
+      }
+      var zugang = await ableiten('zugang'), daten = await ableiten('daten');
+      return {
+        zugang: hex(zugang),
+        hmac: await crypto.subtle.importKey('raw', zugang, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+        aes: await crypto.subtle.importKey('raw', daten, 'AES-GCM', false, ['encrypt', 'decrypt'])
+      };
+    }
+    async function strom(bytes, s) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer()); }
+    async function packen(k, name, wert) {
+      var klar = await strom(new TextEncoder().encode(JSON.stringify({ f: FORMAT, d: wert })), new CompressionStream('gzip'));
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var zu = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(name) }, k.aes, klar));
+      var s = '';
+      [iv, zu].forEach(function (b) { for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); });
+      return btoa(s);
+    }
+    async function auspacken(k, name, text) {
+      var s = atob(text), b = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+      var klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: new TextEncoder().encode(name) }, k.aes, b.subarray(12));
+      var x = JSON.parse(new TextDecoder().decode(await strom(new Uint8Array(klar), new DecompressionStream('gzip'))));
+      if (x.f !== FORMAT) throw Object.assign(new Error('Format'), { art: 'format' });
+      return x.d;
+    }
+    async function unterschreiben(k, methode, pfad, koerper, zeit) {
+      var enc = new TextEncoder(); zeit = String(zeit);
+      var summe = hex(await crypto.subtle.digest('SHA-256', enc.encode(koerper || '')));
+      return { 'X-Zeit': zeit, 'X-Signatur': hex(await crypto.subtle.sign('HMAC', k.hmac, enc.encode([methode, pfad, zeit, summe].join('\n')))) };
+    }
+    return { kanon: kanon, pruefsumme: pruefsumme, ausSpeicher: ausSpeicher, inSpeicher: inSpeicher, mischen: mischen, zerlegen: zerlegen, verbinden: verbinden,
+      codeNeu: codeNeu, codeLesen: codeLesen, schluessel: schluessel, packen: packen, auspacken: auspacken, unterschreiben: unterschreiben };
+  })();
+  /* ==== ENDE ABGLEICH-KERN ==== */
+  window.CharlemosAbgleich = Abgleich;  // für Tests
 
   function vocabStats() {
     var learned = 0, due = 0, now = Date.now();
@@ -1140,11 +1469,18 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       if (ch) { profil.stand = new Date().toISOString().slice(0, 10); writeJSON('profil', profil); showProfil(); }
     }
   }
+  var angabenGezeigt = ['', ''];
+  function angabenZeigen() {
+    $('pName').value = profil.name || ''; $('pVor').value = profil.vorkenntnisse || '';
+    angabenGezeigt = [$('pName').value, $('pVor').value];
+  }
   function showProfil() {
     var keys = PROFIL_FELDER.filter(function (f) { return profil[f]; });
     $('profilState').textContent = keys.length ? keys.map(function (f) { return f + ': ' + profil[f]; }).join(' · ') : 'Noch kein Profil. Es entsteht im Gespräch, wenn du das Kennenlernen möchtest.';
     $('resetProfil').hidden = !keys.length;
-    $('pName').value = profil.name || ''; $('pVor').value = profil.vorkenntnisse || '';
+    // Ungespeicherte Eingaben bleiben stehen, auch wenn gerade ein Abgleich hereinkommt.
+    if ($('pName').value === angabenGezeigt[0] && $('pVor').value === angabenGezeigt[1]) angabenZeigen();
+    if (profil.name && profil.vorkenntnisse && $('angabenNote')) $('angabenNote').remove();
     levelEl.value = stufe();   // das Profil hat Vorrang: die Einstellung zeigt, was wirklich gilt
   }
 
@@ -1185,6 +1521,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
         vocab = mitEigenenWoertern(p.vokabeln.map(function (a) { return { k: String(a[0]).toLowerCase(), es: a[0], de: a[1], h: '', t: 0, l: a[2] }; }));
         indexVocab();
         if (!writeJSON('kurs', kurs) || !saveVocab()) { $('vocabState').textContent = 'Das Kurspaket ist zu groß für den Speicher dieses Browsers.'; return; }
+        metaSetzen(function (m, jetzt) { m.liste = m.kurs = jetzt; });
         showVocabState(); setStatus('Kurspaket geladen.');
         return;
       }
@@ -1192,6 +1529,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       if (!list.length) { $('vocabState').textContent = 'In der Datei ' + info + ' habe ich keine Vokabeln gefunden. Sie beginnt mit: „' + txt.trim().slice(0, 40).replace(/\s+/g, ' ') + '…“'; return; }
       vocab = mitEigenenWoertern(list); indexVocab();
       if (!saveVocab()) { $('vocabState').textContent = 'Die Liste ist zu groß für den Speicher dieses Browsers.'; return; }
+      metaSetzen(function (m, jetzt) { m.liste = jetzt; });
       showVocabState(); setStatus('Vokabelliste geladen.');
     };
     reader.onerror = function () { $('vocabState').textContent = 'Die Datei ließ sich nicht lesen.'; };
@@ -1210,7 +1548,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     });
   }
   twoTap($('resetVocab'), 'Lernstand zurücksetzen', function () {
-    cards = {}; writeJSON('fsrs', cards); session = { n: 0, ok: 0 };
+    cards = {}; writeJSON('fsrs', cards); metaSetzen(function (m, jetzt) { m.nullK = jetzt; }); session = { n: 0, ok: 0 };
     showVocabState(); setStatus('Lernstand zurückgesetzt. Liste und Kurs bleiben.');
   });
   levelEl.addEventListener('change', function () {
@@ -1219,23 +1557,21 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   $('saveProfil').addEventListener('click', function () {
     [['name', 'pName'], ['vorkenntnisse', 'pVor']].forEach(function (x) {
       var v = $(x[1]).value.replace(/\s+/g, ' ').trim();
-      if (v) profil[x[0]] = v; else delete profil[x[0]];
+      if (v || profil[x[0]]) profil[x[0]] = v;   // leer statt gelöscht, damit der Abgleich das Leeren überträgt
     });
     profil.stand = new Date().toISOString().slice(0, 10);
     if (!sicher('profil', profil)) return;
-    showProfil(); setStatus('Angaben gespeichert.');
-    var n = $('angabenNote');
-    if (n && profil.name && profil.vorkenntnisse) n.remove();
+    angabenZeigen(); showProfil(); setStatus('Angaben gespeichert.');
   });
   twoTap($('resetProfil'), 'Profil löschen', function () {
-    profil = {}; writeJSON('profil', profil); levelEl.value = store.get('level', 'A2'); showProfil(); setStatus('Profil gelöscht.');
+    profil = {}; writeJSON('profil', profil); metaSetzen(function (m, jetzt) { m.nullP = jetzt; }); levelEl.value = store.get('level', 'A2'); angabenZeigen(); showProfil(); setStatus('Profil gelöscht.');
   });
   loadVocabStore();
   showVocabState();
   showProfil();
 
 
-  /* ---------- Gelernt: Erklärungen, Gespräche, Stolpersteine, eigene Wörter (nur auf diesem Gerät) ---------- */
+  /* ---------- Gelernt: Erklärungen, Gespräche, Stolpersteine, eigene Wörter ---------- */
   var THEMEN = ['Verben im Präsens', 'Vergangenheit', 'Zukunft & Verbverbindungen', 'ser, estar & hay', 'Pronomen', 'Artikel, Nomen & Adjektive', 'Präpositionen', 'gustar & Co.', 'Fragen & Satzbau', 'Wortschatz & Bedeutung', 'Aussprache & Schreibung', 'Kolumbianisch', 'Sonstiges'];
   var KATEGORIEN = ['Verbform', 'Vergangenheit', 'ser/estar/hay', 'Artikel & Geschlecht', 'Pronomen', 'Präpositionen', 'gustar & Co.', 'Wortstellung', 'Wortschatz', 'Akzente & Rechtschreibung', 'Sonstiges'];
   var EIGENE_WOERTER = 'Gespräch';     // Lektionskennung für Wörter, die sie sich im Gespräch merkt
@@ -1337,6 +1673,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     if (!k || wortBekannt(k)) return false;
     vocab.push({ k: k, es: txt(w.es).trim(), de: txt(w.de).trim(), h: '', t: 0, l: EIGENE_WOERTER });
     if (!sicher('vocab', vocabDaten())) { vocab.pop(); return false; }
+    metaSetzen(function (m, jetzt) { m.da[k] = jetzt; });
     indexVocab(); showVocabState();
     return true;
   }
@@ -1344,13 +1681,15 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     var i = vocab.indexOf(v);
     if (i === -1) return;
     vocab.splice(i, 1);
+    metaSetzen(function (m, jetzt) { m.weg[v.k] = jetzt; delete m.da[v.k]; });
     if (cards[v.k]) { delete cards[v.k]; writeJSON('fsrs', cards); }
     indexVocab(); saveVocab(); showVocabState();
   }
 
   /* Das laufende Gespräch: wird nach jeder Antwort gespeichert und ist unter „Gelernt“ wieder zu öffnen. */
-  var gid = '', glog = [], gart = 'gespraech', gszene = null, gerledigt = [], gabgeschlossen = false;
+  var gid = '', glog = [], gart = 'gespraech', gszene = null, gerledigt = [], gabgeschlossen = false, gAbzweigen = false;
   function gespraechSpeichern() {
+    if (gAbzweigen) { gid = 'g' + Date.now().toString(36); gAbzweigen = false; }   // auf dem anderen Gerät fortgesetzt: hier eigene Fassung
     var ersteFrage = glog.filter(function (x) { return x.rolle === 'user'; })[0];
     if (!ersteFrage) return;
     var titel = gszene ? 'Rollenspiel: ' + gszene.titel : txt(ersteFrage.text).slice(0, 70);
@@ -1365,7 +1704,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     if (!g || !g.log) { setStatus('Dieses Gespräch ist auf diesem Gerät nicht mehr gespeichert.'); return; }
     stopListening(true);
     if (synth) { try { synth.cancel(); } catch (e) {} }
-    gid = id; glog = g.log; turns = g.turns || []; gart = g.art || 'gespraech'; gszene = g.szene || null;
+    gid = id; gAbzweigen = false; glog = g.log; turns = g.turns || []; gart = g.art || 'gespraech'; gszene = g.szene || null;
     gerledigt = g.erledigt || []; gabgeschlossen = !!g.abgeschlossen;
     log.innerHTML = '';
     glog.forEach(function (x) { if (x.rolle === 'user') addUser(x.text); else if (x.data) addBot(x.data); });
@@ -1626,8 +1965,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   $('neuZu').addEventListener('click', function () { neuDlg.close(); });
 
   /* Lernstand sichern und auf ein anderes Gerät übertragen (alles außer API-Schlüssel und Gerätestimmen) */
-  var NUR_GERAET = ['apiKey', 'voice', 'voiceDe', 'micEs'];
-  $('exportBtn').addEventListener('click', function () {
+  function lernstandSichern() {
     var daten = {};
     for (var i = 0; i < localStorage.length; i++) {
       var key = localStorage.key(i);
@@ -1640,24 +1978,8 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     $('exportState').textContent = 'Gesichert (' + Math.round(datei.length / 1024) + ' KB). Die Datei liegt in deinen Downloads. Auf dem anderen Gerät: „Lernstand laden …“.';
-  });
-  // Ganz oder gar nicht: Passt die Sicherung nicht vollständig in den Speicher, kommt der bisherige Stand zurück.
-  function lernstandErsetzen(neu) {
-    function vorhandene() {
-      var o = {};
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (key && key.indexOf('charlemos.') === 0 && NUR_GERAET.indexOf(key.slice(10)) === -1) o[key.slice(10)] = localStorage.getItem(key);
-      }
-      return o;
-    }
-    function schreiben(daten) {
-      Object.keys(vorhandene()).forEach(store.del);
-      Object.keys(daten).forEach(function (k) { if (NUR_GERAET.indexOf(k) === -1) localStorage.setItem('charlemos.' + k, daten[k]); });
-    }
-    var alt = vorhandene();
-    try { schreiben(neu); return true; } catch (e) { schreiben(alt); return false; }
   }
+  $('exportBtn').addEventListener('click', lernstandSichern);
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', function () {
     var f = this.files && this.files[0];
@@ -1670,15 +1992,230 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       if (!d || d.format !== 'charlemos-lernstand' || !d.daten) { $('exportState').textContent = 'Das ist keine Charlemos-Sicherung.'; return; }
       var namen = Object.keys(d.daten);
       if (!namen.length || !namen.every(function (k) { return typeof d.daten[k] === 'string'; })) { $('exportState').textContent = 'Diese Sicherung ist leer oder beschädigt. Dein bisheriger Lernstand ist unverändert.'; return; }
-      if (!window.confirm('Lernstand vom ' + new Date(d.zeit).toLocaleString('de-DE') + ' übernehmen? Der Lernstand auf diesem Gerät wird dabei ersetzt. API-Schlüssel und Stimmen bleiben.')) return;
-      if (!lernstandErsetzen(d.daten)) {
-        $('exportState').textContent = 'Diese Sicherung passt nicht in den Speicher dieses Geräts. Dein bisheriger Lernstand ist unverändert.';
-        return;
-      }
+      if (!window.confirm('Lernstand vom ' + new Date(d.zeit).toLocaleString('de-DE') + ' übernehmen? Er wird mit dem Lernstand auf diesem Gerät zusammengeführt, es geht nichts verloren. API-Schlüssel und Stimmen bleiben.')) return;
+      // Eine Sicherung von vor dem Zurücksetzen holt den alten Lernstand bewusst zurück.
+      var zeit = Date.parse(d.zeit) || 0;
+      metaSetzen(function (m, jetzt) { if (m.nullK > zeit) m.aufK = jetzt; if (m.nullP > zeit) m.aufP = jetzt; });
+      var z = Abgleich.mischen(Abgleich.ausSpeicher(liesGeraet), Abgleich.ausSpeicher(function (k) { return typeof d.daten[k] === 'string' ? d.daten[k] : null; }));
+      var ok = standAblegen(z);
+      // Übrige Einstellungen (Tempo, Mikrofon …) kommen unverändert aus der Sicherung.
+      ['model', 'rate', 'pitch', 'klang', 'micLang', 'autoSpeak', 'autoSend', 'handsFree', 'speakDe', 'erklImport'].forEach(function (k) { if (typeof d.daten[k] === 'string') store.set(k, d.daten[k]); });
+      if (!ok) window.alert('Nicht alles passte in den Speicher dieses Geräts.');
       location.reload();
     };
     r.readAsText(f);
   });
+
+  /* ---------- Abgleich zwischen Geräten über den eigenen Speicher (abgleich/server.mjs) ---------- */
+  // Zustand dieses Geräts: Adresse, Code, zuletzt gesehene Version, Prüfsummen der Teile, Gespräche beim letzten Abgleich.
+  var abgleich = readJSON('abgleich', null), abSchluessel = null, abLaeuft = false, abNochmal = false, abTimer = null, abFehlversuche = 0;
+  var abFehler = '', abUhr = 0;   // Abstand zur Uhr des Speichers; sie darf falsch gehen
+  function abSpeichern() { if (abgleich) writeJSON('abgleich', abgleich); else store.del('abgleich'); }
+  function abZeigen(text) {
+    var an = !!abgleich;
+    $('abEinrichten').hidden = an; $('abAktiv').hidden = !an;
+    if (text !== undefined) $('abState').textContent = text;
+    else if (!an) $('abState').textContent = 'Nicht eingerichtet. Der Lernstand liegt nur auf diesem Gerät.';
+    else $('abState').textContent = abgleich.zuletzt ? 'Zuletzt abgeglichen: ' + new Date(abgleich.zuletzt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + '.' : 'Noch nicht abgeglichen.';
+  }
+  function abPlanen(ms) {
+    if (!abgleich) return;
+    clearTimeout(abTimer);
+    abTimer = setTimeout(function () { abgleichen(); }, ms);
+  }
+  function abGeaendert() { if (abgleich && !abLaeuft) abPlanen(4000); else abNochmal = true; }
+
+  async function abAnfrage(methode, pfad, koerper, zweiter) {
+    var url = new URL(abgleich.adresse), kopf = await Abgleich.unterschreiben(abSchluessel, methode, pfad, koerper, Date.now() + abUhr);
+    if (koerper) kopf['Content-Type'] = 'application/json';
+    var stopp = new AbortController(), uhr = setTimeout(function () { stopp.abort(); }, 20000);
+    var opt = { method: methode, headers: kopf, body: koerper || undefined, signal: stopp.signal, cache: 'no-store' };
+    // Ohne diese Angabe sperrt Chrome http-Adressen im Heimnetz; mit ihr fragt es einmal um Erlaubnis.
+    if (url.protocol === 'http:') opt.targetAddressSpace = /^(127\.|localhost$)/.test(url.hostname) ? 'loopback' : 'local';
+    try {
+      var r;
+      try { r = await fetch(url.origin + pfad, opt); } catch (e) { throw Object.assign(new Error('Netz'), { art: 'netz' }); }
+      if (r.status === 409) return null;
+      if (r.status === 401) {
+        var dort = 0;
+        try { dort = (await r.json()).zeit || 0; } catch (e) {}
+        if (!zweiter && dort && Math.abs(dort - Date.now() - abUhr) > 60000) { abUhr = dort - Date.now(); return await abAnfrage(methode, pfad, koerper, true); }
+        throw Object.assign(new Error('Zugang'), { art: 'zugang' });
+      }
+      if (!r.ok) throw Object.assign(new Error('Speicher ' + r.status), { art: 'speicher' });
+      try { return await r.json(); } catch (e) { throw Object.assign(new Error('Netz'), { art: 'netz' }); }
+    } finally { clearTimeout(uhr); }
+  }
+
+  function liesGeraet(k) { return store.get(k, null); }
+  // Zusammengeführten Stand auf diesem Gerät ablegen. Ist der Speicher voll, fehlen hier die ältesten Gespräche, nicht die Fortschritte.
+  function standAblegen(z) {
+    var neu = Abgleich.inSpeicher(z), da = readJSON('gespraeche', []), ok = true, abgelegt = [];
+    da.forEach(function (x) { if (!z.g[x.id]) store.del('g.' + x.id); });
+    function schreib(k, v) {
+      if (store.get(k, null) === v) return true;
+      try { localStorage.setItem('charlemos.' + k, v); return true; } catch (e) { return false; }
+    }
+    var vorhanden = z.gespraeche.filter(function (x) { return z.g[x.id]; }), raus = vorhanden.slice();
+    Object.keys(neu).forEach(function (k) {
+      var fertig = schreib(k, neu[k]);
+      while (!fertig && raus.length) { store.del('g.' + raus.pop().id); fertig = schreib(k, neu[k]); }
+      if (!fertig) ok = false;
+    });
+    vorhanden.forEach(function (x) { if (schreib('g.' + x.id, JSON.stringify(z.g[x.id]))) abgelegt.push(x); else store.del('g.' + x.id); });
+    schreib('gespraeche', JSON.stringify(abgelegt));
+    return ok;
+  }
+  // Alles, was im Speicher der Seite steht, neu vom Gerät lesen – ohne das laufende Gespräch anzufassen.
+  function neuEinlesen() {
+    var r = {};
+    vocab.forEach(function (v) { if (v.r != null) r[v.k] = v.r; });
+    loadVocabStore();
+    vocab.forEach(function (v) { if (r[v.k] != null) v.r = r[v.k]; });
+    cards = readJSON('fsrs', {}); profil = readJSON('profil', {}); kursstand = readJSON('kursstand', { lektion: '' });
+    erklaerungen = readJSON('erklaerungen', []).filter(Boolean).map(erklaerungPruefen);
+    levelEl.value = store.get('level', 'A2');
+    showVocabState(); showProfil();
+    if (!gelerntEl.hidden) gelerntZeigen();
+  }
+
+  async function abgleichen() {
+    if (!abgleich) return false;
+    if (abLaeuft) { abNochmal = true; return false; }
+    if (busy) { abPlanen(3000); return false; }
+    abLaeuft = true; abNochmal = false; clearTimeout(abTimer);
+    var ich = abgleich, erfolg = false;
+    try {
+      if (!abSchluessel) abSchluessel = await Abgleich.schluessel(ich.code);
+      if (navigator.locks) erfolg = await navigator.locks.request('charlemos-abgleich', { ifAvailable: true }, function (l) { return l ? abDurchgang(ich) : false; });
+      else erfolg = await abDurchgang(ich);
+      if (abgleich !== ich) return false;
+      if (erfolg) { abFehlversuche = 0; abZeigen(); } else abNochmal = true;
+    } catch (e) {
+      if (abgleich !== ich) return false;
+      abFehlversuche++; abFehler = e.art || '';
+      abZeigen(await abFehlerText(e));
+      if (e.art !== 'zugang' && e.art !== 'format') abPlanen(Math.min(600000, 30000 * Math.pow(2, abFehlversuche - 1)));
+      abNochmal = false;
+    } finally { abLaeuft = false; }
+    if (abNochmal) abPlanen(4000);
+    return erfolg;
+  }
+  async function abFehlerText(e) {
+    var rest = ' Deine Fortschritte bleiben auf diesem Gerät gespeichert.';
+    if (e.art === 'zugang') return 'Der Speicher lehnt den Abgleich-Code ab. Stimmt der Code mit dem auf dem anderen Gerät überein?' + rest;
+    if (e.art === 'format') return 'Das andere Gerät nutzt eine neuere Fassung von Charlemos. Bitte die App hier schließen und neu öffnen.' + rest;
+    if (e.art === 'voll') return 'Der Speicher auf diesem Gerät ist voll, der Abgleich ist deshalb angehalten.' + rest;
+    if (e.art === 'speicher') return 'Der Speicher meldet einen Fehler. Der Abgleich wird wiederholt.' + rest;
+    if (e.art === 'netz') {
+      var p = null;
+      try { p = await navigator.permissions.query({ name: 'local-network' }); } catch (x) {}
+      if (p && p.state === 'denied') return 'Chrome darf nicht auf das Heimnetz zugreifen. Erlaube es in den Website-Einstellungen von Charlemos.' + rest;
+      return 'Der Speicher ist gerade nicht erreichbar. Der Abgleich wird von selbst nachgeholt.' + rest;
+    }
+    return 'Der Abgleich hat nicht geklappt.' + rest;
+  }
+
+  async function abDurchgang(ich) {
+    // Ein anderer Tab kann inzwischen abgeglichen haben: seinen Merkstand übernehmen.
+    var anderer = readJSON('abgleich', null);
+    if (!anderer || anderer.code !== ich.code || anderer.adresse !== ich.adresse) {   // dort beendet oder neu eingerichtet
+      abgleich = anderer; abSchluessel = null; abZeigen(); abPlanen(1000);
+      return false;
+    }
+    ['version', 'kennung', 'summen', 'fern'].forEach(function (k) { ich[k] = anderer[k]; });
+    for (var runde = 0; runde < 6; runde++) {
+      var summen = ich.summen || {}, seit = ich.version || 0;
+      // Fehlt auf dem Gerät etwas, das schon abgeglichen war, wird alles neu geholt statt Leeres hochgeladen.
+      if (seit && ['meta', 'fsrs', 'vocab', 'erklaerungen', 'profil', 'kursstand', 'fehler'].some(function (k) { try { return !JSON.parse(store.get(k, '')); } catch (e) { return true; } })) seit = 0;
+      var r = await abAnfrage('GET', '/stand?seit=' + seit + '&kennung=' + encodeURIComponent(ich.kennung || ''));
+      if (!r) continue;
+      if (r.voll) summen = {}; else summen = Object.assign({}, summen);
+      var teile = {}, namen = Object.keys(r.teile);
+      for (var i = 0; i < namen.length; i++) {
+        try { teile[namen[i]] = await Abgleich.auspacken(abSchluessel, namen[i], r.teile[namen[i]]); }
+        catch (e) { throw e.art ? e : Object.assign(new Error('Zugang'), { art: 'zugang' }); }
+        summen[namen[i]] = Abgleich.pruefsumme(Abgleich.kanon(teile[namen[i]]));
+      }
+      if (busy || abgleich !== ich) return false;   // Während einer Antwort nichts umstellen, gleich noch einmal
+      // Ab hier ohne Unterbrechung: lesen, zusammenführen, ablegen.
+      var hier = Abgleich.ausSpeicher(liesGeraet), dort = Abgleich.verbinden(teile), gleich = {};
+      (ich.fern || []).forEach(function (x) { gleich[x.id] = x.zeit; });
+      // Gespräche, die nur aus Platzmangel hier fehlen, gelten nicht als gelöscht.
+      if (!dort.gespraeche) dort.gespraeche = ich.fern || [];
+      var z = Abgleich.mischen(hier, dort, gleich);
+      if (Abgleich.kanon(Abgleich.zerlegen(z)) !== Abgleich.kanon(Abgleich.zerlegen(hier)) || !store.get('meta', '')) {
+        // Kam das offene Gespräch vom anderen Gerät weiter, geht es hier als eigenes Gespräch weiter.
+        if (hier.g[gid] && z.g[gid] && Abgleich.kanon(hier.g[gid]) !== Abgleich.kanon(z.g[gid])) gAbzweigen = true;
+        if (!standAblegen(z)) throw Object.assign(new Error('Speicher voll'), { art: 'voll' });
+        neuEinlesen();
+      }
+      var alle = Abgleich.zerlegen(z), senden = {}, neueSummen = {}, weg = [];
+      Object.keys(alle).forEach(function (n) {
+        neueSummen[n] = Abgleich.pruefsumme(Abgleich.kanon(alle[n]));
+        if (neueSummen[n] !== summen[n]) senden[n] = alle[n];
+      });
+      var gilt = {};
+      z.gespraeche.forEach(function (x) { gilt['g.' + x.id] = 1; });
+      Object.keys(summen).forEach(function (n) { if (n.slice(0, 2) === 'g.') { if (!gilt[n]) weg.push(n); else if (!neueSummen[n]) neueSummen[n] = summen[n]; } });
+      var antwort = { version: r.version, kennung: r.kennung }, zuSenden = Object.keys(senden);
+      if (zuSenden.length || weg.length) {
+        var paket = {};
+        for (var j = 0; j < zuSenden.length; j++) paket[zuSenden[j]] = await Abgleich.packen(abSchluessel, zuSenden[j], senden[zuSenden[j]]);
+        antwort = await abAnfrage('POST', '/stand', JSON.stringify({ kennung: r.kennung, basis: r.version, teile: paket, weg: weg }));
+        if (!antwort) continue;                      // Das andere Gerät war schneller: neu holen und zusammenführen
+      }
+      if (abgleich !== ich) return false;
+      ich.version = antwort.version; ich.kennung = antwort.kennung; ich.summen = neueSummen; ich.fern = z.gespraeche; ich.zuletzt = Date.now();
+      abSpeichern();
+      return true;
+    }
+    return false;
+  }
+
+  $('abNeu').addEventListener('click', async function () {
+    var c = Abgleich.codeNeu();
+    $('abCode').value = c;
+    $('abZugang').value = (await Abgleich.schluessel(c)).zugang;
+    $('abZugangFeld').hidden = false;
+    abZeigen('Neuer Code. Bewahre ihn im Passwortmanager auf und trage den Zugangswert auf der Synology ein. Danach „Verbinden“.');
+  });
+  $('abVerbinden').addEventListener('click', async function () {
+    var a = $('abAdresse').value.trim().replace(/\/+$/, ''), c = Abgleich.codeLesen($('abCode').value);
+    if (a && !/^https?:\/\//i.test(a)) a = 'http://' + a;
+    try { a = new URL(a).origin; } catch (e) { a = ''; }
+    if (!a) { abZeigen('Trage die Adresse der Synology ein, zum Beispiel http://192.168.178.20:8377.'); return; }
+    if (!c) { abZeigen('Der Abgleich-Code ist unvollständig. Er hat 28 Zeichen in sieben Vierergruppen.'); return; }
+    if (typeof CompressionStream === 'undefined' || !window.crypto || !crypto.subtle) { abZeigen('Dieser Browser ist für den Abgleich zu alt. Bitte Chrome aktualisieren.'); return; }
+    $('abVerbinden').disabled = true;
+    abSchluessel = null; abFehlversuche = 0; abFehler = '';
+    abgleich = { adresse: a, code: c }; abSpeichern();
+    abZeigen('Verbinde … Fragt Chrome nach dem Zugriff auf das lokale Netzwerk, tippe auf „Zulassen“.');
+    if (readJSON('gespraeche', []).length || Object.keys(cards).length) lernstandSichern();   // Sicherung vor dem ersten Abgleich
+    var ok = await abgleichen();
+    $('abVerbinden').disabled = false;
+    if (!ok && abFehler === 'zugang') {   // Tippfehler im Code: Felder offen lassen
+      abgleich = null; abSchluessel = null; abSpeichern(); abZeigen('Der Speicher lehnt diesen Abgleich-Code ab. Bitte prüfe ihn Zeichen für Zeichen.');
+      return;
+    }
+    if (ok) { $('abCode').value = ''; $('abZugang').value = ''; $('abZugangFeld').hidden = true; setStatus('Abgleich eingerichtet.'); }
+  });
+  $('abJetzt').addEventListener('click', function () { abZeigen('Gleiche ab …'); abFehlversuche = 0; abgleichen(); });
+  $('abZeigeCode').addEventListener('click', function () { if (abgleich) abZeigen('Abgleich-Code: ' + abgleich.code.match(/.{4}/g).join('-') + ' · Adresse: ' + abgleich.adresse); });
+  twoTap($('abTrennen'), 'Abgleich beenden', function () {
+    if (abgleich) { $('abAdresse').value = abgleich.adresse; $('abCode').value = abgleich.code.match(/.{4}/g).join('-'); }
+    abgleich = null; abSchluessel = null; clearTimeout(abTimer); abSpeichern(); abZeigen();
+    setStatus('Abgleich beendet. Der Lernstand auf diesem Gerät bleibt.');
+  });
+  document.addEventListener('visibilitychange', function () { if (abgleich) { if (document.hidden) abgleichen(); else abPlanen(300); } });
+  window.addEventListener('online', function () { abFehlversuche = 0; abPlanen(500); });
+  // Zweiter Tab derselben App: dessen Änderungen übernehmen, statt sie später zu überschreiben.
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key.indexOf('charlemos.') !== 0 || NUR_GERAET.indexOf(e.key.slice(10)) !== -1) return;
+    clearTimeout(neuEinlesen.uhr);
+    neuEinlesen.uhr = setTimeout(function warten() { if (busy) neuEinlesen.uhr = setTimeout(warten, 1000); else neuEinlesen(); }, 200);
+  });
+  abZeigen();
 
   /* ---------- Gespräch mit Claude ---------- */
   var turns = [];
@@ -1701,7 +2238,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   }
 
   function startConversation(szene) {
-    gid = 'g' + Date.now().toString(36);
+    gid = 'g' + Date.now().toString(36); gAbzweigen = false;
     gart = szene ? 'rollenspiel' : 'gespraech'; gszene = szene || null; gerledigt = []; gabgeschlossen = false;
     var g = szene ? szenenBeginn(szene) : greeting();
     turns = [{ role: 'assistant', content: JSON.stringify(compact(g)) }];
@@ -1718,7 +2255,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     // Name und Vorkenntnisse stehen nur im Lernerprofil auf dem Gerät, nicht im Code. Fehlen sie, erinnert die App daran.
     if (getKey() && !szene && !(profil.name && profil.vorkenntnisse)) {
       var a = el('div', 'note'); a.id = 'angabenNote';
-      a.appendChild(el('p', null, 'Trag bitte einmal deinen Vornamen ein und was du schon kannst. Beides wird nur auf diesem Gerät gespeichert. Charlemos bekommt es bei jeder Antwort mit, damit sie zu dir passt.'));
+      a.appendChild(el('p', null, 'Trag bitte einmal deinen Vornamen ein und was du schon kannst. Beides steht nur in deinem Lernerprofil. Charlemos bekommt es bei jeder Antwort mit, damit sie zu dir passt.'));
       var ab = el('button', 'chip', 'Jetzt eintragen'); ab.type = 'button';
       ab.addEventListener('click', function () { openSettings(true); $('pName').scrollIntoView({ block: 'center' }); $('pName').focus(); });
       a.appendChild(ab); log.appendChild(a);
@@ -2158,6 +2695,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
 
   startConversation();
+  abPlanen(500);
 })();
 </script>
 </body>
