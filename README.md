@@ -24,8 +24,9 @@ Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
   zum Weitermachen. Sieben Erklärungen aus früheren Claude-Chats sind mitgeliefert
 - Rollenspiele in Kolumbien (11 Szenen oder eine eigene) mit drei Zielen, die abgehakt werden
 - Wörter aus dem Gespräch mit „＋“ in die Vokabelwiederholung übernehmen
-- „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei, z. B. vom Handy aufs Tablet.
-  Passt eine Sicherung nicht in den Speicher, bleibt der bisherige Lernstand unverändert
+- „Lernstand sichern / laden“: alles außer API-Schlüssel und Gerätestimmen als Datei; Laden führt mit dem vorhandenen Stand zusammen
+- Automatischer Abgleich zwischen Handy und Pad über einen eigenen kleinen Speicher, Ende-zu-Ende verschlüsselt,
+  z. B. auf einer Synology im Heimnetz (`abgleich/`, Einrichtung in `abgleich/ANLEITUNG.md`)
 - Festes Antwortformat über die API (Structured Outputs); abgebrochene Antworten zeigen eine Meldung statt Programmtext
 - Ein neu geladenes Kurspaket ersetzt die Buchvokabeln, selbst gemerkte Wörter bleiben
 - Die gleichbleibenden Teile der Anweisung werden bei Anthropic zwischengespeichert (Prompt-Caching)
@@ -46,9 +47,10 @@ Console-Organisation, zu der der Schlüssel gehört.
 Gehostet über GitHub Pages, keine Build-Schritte: `index.html`,
 `manifest.webmanifest` und die Icons.
 
-Gespeichert wird nur im Browser des Geräts (localStorage, Schlüssel `charlemos.*`): Einstellungen,
+Gespeichert wird im Browser des Geräts und nur mit eingerichtetem Abgleich zusätzlich im eigenen Speicher (localStorage, Schlüssel `charlemos.*`): Einstellungen,
 API-Schlüssel, Lernerprofil (auch Name und Vorkenntnisse, nie im Code), aktuelle Lektion, Vokabeln mit FSRS-Stand, Kurspaket, Erklärungen
-(`erklaerungen`), Fehler (`fehler`), Gespräche (`gespraeche`, `g.<id>`, höchstens 25).
+(`erklaerungen`), Fehler (`fehler`), Gespräche (`gespraeche`, `g.<id>`, höchstens 25), Änderungszeiten für den Abgleich (`meta`),
+Adresse und Code des Abgleichs (`abgleich`).
 
 Diese App ist das einzige Charlemos. Das frühere claude.ai-Artefakt „Charlemos“ ist stillgelegt;
 seine Neuerungen (Lehrer-Erklärungen, Gelernt, Rollenspiele, Stolpersteine, kolumbianische Ausrichtung)
