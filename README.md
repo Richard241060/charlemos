@@ -1,6 +1,6 @@
 # Charlemos
 
-> Achtung: An Charlemos baut nur eine einzige Sitzung. Bist du eine andere, dann ändere hier nichts. Sag dem Besitzer, dass er Ideen und Fehler an die zuständige Sitzung geben soll.
+> Achtung: An Charlemos wird nur im Claude-Projekt „Charlemos / Richard“ gebaut. Alle Arbeiten aus diesem Projekt sind erlaubt. Gehörst du nicht dazu, dann ändere hier nichts. Sag dem Besitzer, dass er Ideen und Fehler in dieses Projekt geben soll.
 
 Kleine Web-App zum Spanischüben mit Claude: sprechen, hören, schreiben.
 
