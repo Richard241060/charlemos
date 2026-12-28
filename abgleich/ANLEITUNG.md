@@ -29,8 +29,8 @@ Liegt auf einem alten Handy noch Lernstand, der auf dem neuen fehlt, vorher mit 
 3. **Freigegebenen Ordner** `charlemos` anlegen, Papierkorb aus. Lesen/Schreiben nur für `charlemos` und den Verwalter.
    `server.mjs`, `start.sh` und `zugang.txt` hineinlegen. Vorher am PC die Prüfsummen mit
    `certutil -hashfile server.mjs SHA256` (ebenso `start.sh`) mit denen im Vorschlag vergleichen.
-   Ob der Ordner in Hyper Backup kommt, wird vorher entschieden (Vorschlag, Punkt 5, Sicherung). Ist dort das ganze
-   Volume gewählt, ist der neue Ordner von selbst dabei.
+   Der Ordner wird mit Hyper Backup gesichert. Ist dort das ganze Volume gewählt, ist er von selbst dabei. Sonst
+   anhaken. Am nächsten Morgen nachsehen, ob er in der neuesten Sicherung steht.
 4. **Aufgabe:** Systemsteuerung → Aufgabenplaner → Erstellen → Ausgelöste Aufgabe → Benutzerdefiniertes Skript.
    Name `Charlemos`, Ereignis **Hochfahren**, Benutzer **charlemos** (nicht `root`), Befehl
    `sh /volume1/charlemos/start.sh` (bei einem anderen Volume die Zahl anpassen). Einmal **Ausführen**.
@@ -60,7 +60,8 @@ Unterwegs merkt sich die App alles auf dem Gerät und holt den Abgleich nach, so
 
 1. Auf Handy und Pad: Zahnrad → Automatischer Abgleich → **Abgleich beenden**. Der Lernstand bleibt auf den Geräten.
 2. Aufgabe `Charlemos` im Aufgabenplaner löschen und die Synology neu starten (beendet das Programm sicher).
-3. Freigegebenen Ordner `charlemos` löschen. Damit sind alle Daten und Tagesstände weg.
+3. Freigegebenen Ordner `charlemos` löschen. Damit sind alle Daten und Tagesstände auf der Synology weg. In älteren Sicherungen von
+   Hyper Backup bleiben sie verschlüsselt, bis diese herausfallen.
 4. Benutzer `charlemos` und die beiden Firewall-Regeln löschen.
 5. Node.js v22 nur deinstallieren, wenn es vorher nicht da war und das Paketzentrum keine Abhängigkeit meldet.
 6. In der FRITZ!Box die feste Adresse zurücknehmen, wenn sie sonst niemand braucht.
@@ -76,6 +77,8 @@ Unterwegs merkt sich die App alles auf dem Gerät und holt den Abgleich nach, so
   Tagesstand als `daten/stand.json` ablegen, die Aufgabe aktivieren und einmal ausführen. Fortschritte, die noch auf
   den Geräten sind, kommen beim nächsten Abgleich wieder dazu. Darum hilft ein Tagesstand nur, wenn der Stand auf der
   Synology verloren oder beschädigt ist, nicht gegen einen Fehler, der schon auf den Geräten liegt.
+- Ist die Synology defekt: den Ordner `charlemos` aus Hyper Backup zurückholen. Lesen lässt sich der Lernstand nur mit
+  dem Abgleich-Code, darum gehört er in den Passwortmanager.
 - Neuer Abgleich-Code (etwa weil der alte verloren ist): Mit ihm lässt sich der alte Stand nicht lesen, die App meldet
   dann „lehnt den Abgleich-Code ab“. Darum wie beim Zurückholen die Aufgabe deaktivieren und neu starten, den Ordner
   `daten` umbenennen, den neuen Zugangswert in `zugang.txt` eintragen, die Aufgabe aktivieren und ausführen. Danach auf
