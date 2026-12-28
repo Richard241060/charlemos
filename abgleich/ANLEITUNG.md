@@ -1,6 +1,6 @@
 # Abgleich einrichten: Synology DS223j
 
-> **Noch nicht ausführen.** Erst nach der unabhängigen Durchsicht des Vorschlags und Richards Freigabe.
+> Unabhängig durchgesehen und freigegeben am 28.12.2026. Änderungen an der Synology nur mit Zustimmung des Besitzers.
 
 Der Speicher läuft als kleines Programm auf der Synology und ist nur im Heimnetz erreichbar: keine Portfreigabe,
 kein Reverse-Proxy. QuickConnect braucht er nicht. Ist es für andere Dienste an, vermittelt es nach unserem Wissen nur
