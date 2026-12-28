@@ -10,6 +10,9 @@ Dienste von DSM, nicht Port 8377 (nachsehen: in DSM unter „Externer Zugriff“
 **Vorher:** Das Pad muss ein Android-Gerät mit Chrome ab Version 142 sein; auf einem iPad geht der Abgleich nicht.
 Liegt auf einem alten Handy noch Lernstand, der auf dem neuen fehlt, vorher mit „Lernstand sichern“ und
 „Lernstand laden …“ übertragen.
+Während der nächtlichen Sicherungen müssen mindestens 150 MB Arbeitsspeicher verfügbar bleiben. Gemeint ist nicht nur
+„Frei“: Buffer und Zwischenspeicher gibt die Synology bei Bedarf großenteils her. Faustregel: Im Ressourcen-Monitor
+steigt die Auslastung des Arbeitsspeichers nachts nicht über 80 %. Sonst nicht einrichten.
 
 ## 1. Code erzeugen (am PC)
 
