@@ -35,8 +35,15 @@ const DATEI = path.join(ORDNER, 'stand.json');
 const kennung = randomUUID();         // ändert sich bei jedem Start: Die Geräte holen dann einmal alles neu
 let stand = { version: 0, teile: {} };
 
-fs.mkdirSync(path.join(ORDNER, 'sicherung'), { recursive: true });
-if (fs.existsSync(DATEI)) stand = JSON.parse(fs.readFileSync(DATEI, 'utf8')); // beschädigt: lieber nicht starten als leer weitermachen
+try {
+  fs.mkdirSync(path.join(ORDNER, 'sicherung'), { recursive: true });
+  if (fs.existsSync(DATEI)) stand = JSON.parse(fs.readFileSync(DATEI, 'utf8')); // beschädigt: lieber nicht starten als leer weitermachen
+  if (!stand || typeof stand.version !== 'number' || !stand.teile || typeof stand.teile !== 'object') throw new Error('stand.json hat einen unerwarteten Inhalt');
+} catch (e) {
+  // Exit-Code 3: start.sh wiederholt nicht alle 10 Sekunden, was sich nur von Hand beheben lässt
+  console.error('Der Ordner daten oder stand.json ist nicht lesbar (' + e.message + '). Erst beheben, dann die Aufgabe neu ausführen.');
+  process.exit(3);
+}
 
 function schreiben(neu) {
   const tag = new Date().toISOString().slice(0, 10);

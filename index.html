@@ -1071,7 +1071,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
     now = now || Date.now();
     var c = cards[k];
     // Für den Abgleich: b = Stand vor Beginn des Verlaufs, v = jede Bewertung seither als [Zeit, Note].
-    if (c && !c.v) { c.b = [c.s, c.d, c.n, c.f, c.t]; c.v = []; }
+    if (c && !Abgleich.verlaufGilt(c)) { c.b = [c.s, c.d, c.n, c.f, c.t]; c.v = []; }
     c = karteBewerten(c, g, now);
     if (!c.v) c.v = [];
     c.v.push([now, g]);
@@ -1112,8 +1112,12 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       if (c) { if (b) c.b = b; c.v = k[1]; }
       return c;
     }
+    // Passt die letzte Übung im Verlauf nicht zur Karte, hat eine Fassung ohne Verlauf weitergeübt: dann gilt die Karte.
+    function verlaufGilt(c) {
+      return Array.isArray(c.v) && (c.v.length ? c.v[c.v.length - 1][0] : c.b && c.b[4]) === c.t;
+    }
     function karteLesen(c) {
-      if (Array.isArray(c.v)) return [c.b || null, c.v];
+      if (verlaufGilt(c)) return [c.b || null, c.v];
       return [[c.s, c.d, c.n, c.f, c.t], []];
     }
     function karteMischen(x, y, ab) {
@@ -1345,7 +1349,7 @@ dialog#neu > .btn { width: 100%; margin-bottom: 8px; }
       return { 'X-Zeit': zeit, 'X-Signatur': hex(await crypto.subtle.sign('HMAC', k.hmac, enc.encode([methode, pfad, zeit, summe].join('\n')))) };
     }
     return { kanon: kanon, pruefsumme: pruefsumme, ausSpeicher: ausSpeicher, inSpeicher: inSpeicher, mischen: mischen, zerlegen: zerlegen, verbinden: verbinden,
-      codeNeu: codeNeu, codeLesen: codeLesen, schluessel: schluessel, packen: packen, auspacken: auspacken, unterschreiben: unterschreiben };
+      verlaufGilt: verlaufGilt, codeNeu: codeNeu, codeLesen: codeLesen, schluessel: schluessel, packen: packen, auspacken: auspacken, unterschreiben: unterschreiben };
   })();
   /* ==== ENDE ABGLEICH-KERN ==== */
   window.CharlemosAbgleich = Abgleich;  // für Tests

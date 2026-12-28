@@ -57,6 +57,17 @@ test('Vokabeln: Üben auf zwei Geräten ergibt denselben Stand wie auf einem', (
   }
 });
 
+test('Vokabeln: Was eine Fassung ohne Verlauf dazwischen geübt hat, bleibt', () => {
+  for (const danachHierGeuebt of [false, true]) {
+    const R = new Function('karteBewerten', 'Abgleich', 'var cards = {};' + stueck('  function rateCard(', '  function fachOf(') + 'return { rateCard, cards };')(karteBewerten, A);
+    R.rateCard('k', 3, T0); R.rateCard('k', 3, T0 + 2 * TAG);
+    karteBewerten(karteBewerten(R.cards.k, 1, T0 + 5 * TAG), 3, T0 + 6 * TAG);   // vorige Fassung: rechnet fort, lässt b und v stehen
+    if (danachHierGeuebt) R.rateCard('k', 2, T0 + 8 * TAG);
+    const k = R.cards.k, z = j(ablegen(A.mischen(lies(geraet({ fsrs: { k } })), lies(geraet()))), 'fsrs').k;
+    assert.deepEqual([z.s, z.d, z.n, z.f, z.t], [k.s, k.d, k.n, k.f, k.t], String(danachHierGeuebt));
+  }
+});
+
 test('Zurücksetzen und Löschen wirken auf beiden Geräten, danach Geübtes bleibt', () => {
   const karte = bewerte(bewerte(null, 3, T0), 3, T0 + TAG);
   const a = geraet({ fsrs: { k: bewerte(null, 3, T0 + 5 * TAG) }, meta: { nullK: T0 + 2 * TAG, nullP: T0 }, vocab: [] });
@@ -139,4 +150,15 @@ test('Speicher: Zugang, Versionen, Sicherung, Neustart', async (t) => {
   assert.equal((await senden(2, { erkl: 'Y' }))[0], 409);
   const cors = await fetch(url + '/stand', { method: 'OPTIONS', headers: { origin: 'https://fremd.example' } }); assert.equal(cors.headers.get('access-control-allow-origin'), null);
   await stoppen(); await starten('zu kurz'); assert.equal(p.exitCode, 3);
+});
+
+test('Speicher: Ein unlesbarer Stand startet nicht und wird nicht alle 10 Sekunden wiederholt', async () => {
+  for (const inhalt of ['{"version":3,"teile":{"erkl', '{}']) {
+    const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'charlemos-'));
+    fs.writeFileSync(path.join(ordner, 'stand.json'), inhalt);
+    const p = spawn(process.execPath, [path.join(HIER, 'server.mjs')], { env: { ...process.env, ZUGANG: 'a'.repeat(64), ORDNER: ordner, PORT: '18377' }, stdio: 'ignore' });
+    const code = await new Promise((r) => { const uhr = setTimeout(() => { p.kill(); r('läuft'); }, 3000); p.on('exit', (c) => { clearTimeout(uhr); r(c); }); });
+    fs.rmSync(ordner, { recursive: true });
+    assert.equal(code, 3, inhalt);
+  }
 });
