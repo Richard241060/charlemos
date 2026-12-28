@@ -37,6 +37,8 @@ Liegt auf einem alten Handy noch Lernstand, der auf dem neuen fehlt, vorher mit 
    Lässt sich als Benutzer nur `root` oder ein Verwalter wählen: hier aufhören, der Vorschlag geht zurück an Richard.
 5. **Firewall**, nur wenn sie schon eingeschaltet ist: zwei Regeln, beide nur für TCP-Port 8377: oben „Zulassen“ aus
    192.168.178.0/255.255.255.0, direkt darunter „Verweigern“ für Port 8377 von allen Adressen, nicht für alle Ports.
+   Beide unter „Alle Schnittstellen“ anlegen, denn die gelten vor den Regeln der einzelnen Anschlüsse. Schon
+   vorhandene Regeln und die Auswahl „Wenn keine Regel zutrifft“ unverändert lassen.
    Ist die Firewall aus, sie hierfür nicht nebenbei einschalten, denn das wirkt auf alle Dienste der Synology. Das
    Programm lehnt fremde Netze auch selbst ab.
 6. In der FRITZ!Box bei der Synology „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“ einschalten.
